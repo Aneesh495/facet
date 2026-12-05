@@ -9,6 +9,32 @@ Validates critical geometric edge cases:
 5. Wavefront OBJ 1-based vertex index roundtrip
 """
 import unittest, os, subprocess
+from contextlib import redirect_stdout
+from io import StringIO
+
+from ascii_viewer import render_ascii
+
+class AsciiViewerTests(unittest.TestCase):
+    def render(self, triangle, width, height, **angles):
+        output = StringIO()
+        with redirect_stdout(output):
+            render_ascii([triangle], width=width, height=height, **angles)
+        return [row[1:-1] for row in output.getvalue().splitlines()[1:-1]]
+
+    def test_rotated_mesh_is_framed_in_narrow_terminal(self):
+        triangle = ((1, 0, 0), (-4, -1, -4), (4, -1, 4), (0, 3, 0))
+        rows = self.render(triangle, 21, 70, yaw=0.8, pitch=0.5)
+        columns = [x for row in rows for x, char in enumerate(row) if char != ' ']
+        self.assertTrue(columns)
+        self.assertGreater(min(columns), 0)
+        self.assertLess(max(columns), 20)
+
+    def test_mesh_at_large_scale_draws_same_wireframe(self):
+        normal = (1, 0, 0)
+        vertices = ((0, 0, -6), (2, 0, -5), (1, 2, 5))
+        scaled = tuple(tuple(c * 1e12 for c in point) for point in vertices)
+        normal_rows = self.render((normal, *vertices), 40, 20, yaw=0, pitch=0)
+        self.assertEqual(self.render((normal, *scaled), 40, 20, yaw=0, pitch=0), normal_rows)
 
 class FacetRegressionTests(unittest.TestCase):
     def setUp(self):

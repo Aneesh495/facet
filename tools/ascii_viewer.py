@@ -30,54 +30,49 @@ def render_ascii(triangles, width=80, height=36, yaw=0.6, pitch=0.4):
         print("Empty or invalid mesh.")
         return
 
-    # Compute bounding box
-    all_pts = [v for tri in triangles for v in (tri[1], tri[2], tri[3])]
-    min_x = min(p[0] for p in all_pts)
-    max_x = max(p[0] for p in all_pts)
-    min_y = min(p[1] for p in all_pts)
-    max_y = max(p[1] for p in all_pts)
-    min_z = min(p[2] for p in all_pts)
-    max_z = max(p[2] for p in all_pts)
-
-    cx = (min_x + max_x) * 0.5
-    cy = (min_y + max_y) * 0.5
-    cz = (min_z + max_z) * 0.5
-    extent = max(max_x - min_x, max_y - min_y, max_z - min_z)
-    if extent == 0:
-        extent = 1.0
-
-    scale = min(width * 0.45, height * 0.9) / extent
-
-    # Rotate point
     cos_y, sin_y = math.cos(yaw), math.sin(yaw)
     cos_p, sin_p = math.cos(pitch), math.sin(pitch)
 
-    def project(pt):
-        x = pt[0] - cx
-        y = pt[1] - cy
-        z = pt[2] - cz
-
-        # Yaw around Y
+    def rotate(point):
+        x, y, z = point
         x1 = x * cos_y + z * sin_y
-        y1 = y
         z1 = -x * sin_y + z * cos_y
+        return x1, y * cos_p - z1 * sin_p, y * sin_p + z1 * cos_p
 
-        # Pitch around X
-        x2 = x1
-        y2 = y1 * cos_p - z1 * sin_p
-        z2 = y1 * sin_p + z1 * cos_p
+    rotated = [(normal, rotate(v0), rotate(v1), rotate(v2))
+               for normal, v0, v1, v2 in triangles]
+    points = (point for _, v0, v1, v2 in rotated for point in (v0, v1, v2))
+    x0, y0, _ = next(points)
+    min_x = max_x = x0
+    min_y = max_y = y0
+    for x, y, _ in points:
+        min_x, max_x = min(min_x, x), max(max_x, x)
+        min_y, max_y = min(min_y, y), max(max_y, y)
+    span_x, span_y = max_x - min_x, max_y - min_y
+    center_x, center_y = min_x + span_x / 2, min_y + span_y / 2
+    cell_aspect = 1.8  # Terminal cells are taller than they are wide.
 
-        screen_x = int(width * 0.5 + x2 * scale * 1.8)
-        screen_y = int(height * 0.5 - y2 * scale)
-        return screen_x, screen_y, z2
+    # Fit the rotated silhouette, reserving one cell on each side.
+    limits = []
+    if span_x > 0:
+        limits.append(max(0, width - 3) / (span_x * cell_aspect))
+    if span_y > 0:
+        limits.append(max(0, height - 3) / span_y)
+    scale = min(limits, default=1.0)
 
-    zbuffer = [[-1e9 for _ in range(width)] for _ in range(height)]
+    def project(point):
+        x, y, z = point
+        screen_x = round((width - 1) / 2 + (x - center_x) * scale * cell_aspect)
+        screen_y = round((height - 1) / 2 - (y - center_y) * scale)
+        return screen_x, screen_y, z
+
+    zbuffer = [[-math.inf for _ in range(width)] for _ in range(height)]
     frame = [[' ' for _ in range(width)] for _ in range(height)]
     shading_chars = " .:-=+*#%@"
 
     light_dir = (0.577, 0.577, 0.577)
 
-    for normal, v0, v1, v2 in triangles:
+    for normal, v0, v1, v2 in rotated:
         p0 = project(v0)
         p1 = project(v1)
         p2 = project(v2)

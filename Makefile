@@ -1,6 +1,6 @@
 .PHONY: all agda-check c-build test benchmark clean help demo info
 
-CC = clang
+CC ?= cc
 CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic -O3 -I c_fastpath/include
 LDFLAGS = -lm
 

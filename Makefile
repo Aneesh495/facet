@@ -37,7 +37,7 @@ benchmark: c-build
 	python3 tools/equivalence_checker.py
 
 clean:
-	rm -rf _build/ *.agdai c_fastpath/bin/ c_fastpath/test_runner c_fastpath/facet demo_models/ output/ /tmp/facet_*
+	rm -rf _build/ *.agdai c_fastpath/bin/ c_fastpath/test_runner c_fastpath/facet demo_models/ output/
 
 help:
 	@echo "Facet Build System Targets:"

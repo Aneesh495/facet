@@ -1,0 +1,27 @@
+name: Native checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Keep cleanup inside the source tree
+        shell: bash
+        run: |
+          marker="$(mktemp /tmp/facet_ci_cleanup.XXXXXX)"
+          trap 'rm -f "$marker"' EXIT
+          mkdir -p c_fastpath/bin
+          touch c_fastpath/bin/cleanup-check
+          make clean
+          test -f "$marker"
+          test ! -e c_fastpath/bin/cleanup-check
+      - name: Build and run the native regression suites
+        run: make test

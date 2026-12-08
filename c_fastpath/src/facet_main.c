@@ -20,6 +20,21 @@ static void print_usage(const char* prog) {
     printf("  %s boolean <op> <a.stl> <b.stl> <out.stl>  Perform CSG boolean (union/intersect/diff)\n", prog);
 }
 
+static bool write_demo_mesh(const char* directory, const char* filename,
+                            const char* label, FacetMesh* mesh) {
+    char path[512];
+    int length = snprintf(path, sizeof(path), "%s/%s", directory, filename);
+    bool ok = length >= 0 && (size_t)length < sizeof(path) &&
+              facet_stl_write_binary(mesh, path, label);
+    facet_mesh_free(mesh);
+    if (!ok) {
+        fprintf(stderr, "Failed to generate %s in %s\n", filename, directory);
+        return false;
+    }
+    printf("Generated: %s\n", path);
+    return true;
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) {
         print_usage(argv[0]);
@@ -77,25 +92,14 @@ int main(int argc, char** argv) {
 
     if (strcmp(cmd, "demo") == 0) {
         const char* out_dir = (argc >= 3) ? argv[2] : ".";
-        char path[512];
-
-        snprintf(path, sizeof(path), "%s/cube.stl", out_dir);
-        FacetMesh* cube = facet_primitive_cube(10.0, 10.0, 10.0);
-        facet_stl_write_binary(cube, path, "Facet Demo Cube");
-        printf("Generated: %s\n", path);
-        facet_mesh_free(cube);
-
-        snprintf(path, sizeof(path), "%s/cylinder.stl", out_dir);
-        FacetMesh* cyl = facet_primitive_cylinder(5.0, 20.0, 32);
-        facet_stl_write_binary(cyl, path, "Facet Demo Cylinder");
-        printf("Generated: %s\n", path);
-        facet_mesh_free(cyl);
-
-        snprintf(path, sizeof(path), "%s/gear.stl", out_dir);
-        FacetMesh* gear = facet_primitive_gear(15.0, 5.0, 16, 3.0, 1.0);
-        facet_stl_write_binary(gear, path, "Facet Demo Gear");
-        printf("Generated: %s\n", path);
-        facet_mesh_free(gear);
+        if (!write_demo_mesh(out_dir, "cube.stl", "Facet Demo Cube",
+                             facet_primitive_cube(10.0, 10.0, 10.0)) ||
+            !write_demo_mesh(out_dir, "cylinder.stl", "Facet Demo Cylinder",
+                             facet_primitive_cylinder(5.0, 20.0, 32)) ||
+            !write_demo_mesh(out_dir, "gear.stl", "Facet Demo Gear",
+                             facet_primitive_gear(15.0, 5.0, 16, 3.0, 1.0))) {
+            return 1;
+        }
 
         return 0;
     }

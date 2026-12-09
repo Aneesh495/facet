@@ -58,6 +58,20 @@ class FacetRegressionTests(unittest.TestCase):
         if not os.path.exists('demo_models/cube.stl') and os.path.exists(self.cli_bin):
             subprocess.run([self.cli_bin, 'demo', 'demo_models'], capture_output=True)
 
+    def test_explicit_help_lists_only_available_commands(self):
+        for flag in ('-h', '--help'):
+            with self.subTest(flag=flag):
+                res = subprocess.run([self.cli_bin, flag], capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0)
+                self.assertEqual(res.stderr, '')
+                for command in ('info', 'convert', 'demo'):
+                    self.assertIn(f' {command} ', res.stdout)
+                self.assertNotIn(' boolean ', res.stdout)
+
+        res = subprocess.run([self.cli_bin, 'unknown'], capture_output=True, text=True)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('unknown', res.stderr)
+
     def test_c11_core_suite(self):
         self.assertTrue(os.path.exists(self.runner_bin), f"Binary not found: {self.runner_bin}")
         res = subprocess.run([self.runner_bin], capture_output=True, text=True)

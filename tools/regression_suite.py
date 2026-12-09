@@ -11,6 +11,8 @@ Validates critical geometric edge cases:
 import unittest, os, subprocess
 from contextlib import redirect_stdout
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ascii_viewer import render_ascii
 
@@ -53,10 +55,12 @@ class FacetRegressionTests(unittest.TestCase):
         else:
             self.runner_bin = os.path.abspath('c_fastpath/bin/test_runner')
 
-        # Ensure demo models exist
-        os.makedirs('demo_models', exist_ok=True)
-        if not os.path.exists('demo_models/cube.stl') and os.path.exists(self.cli_bin):
-            subprocess.run([self.cli_bin, 'demo', 'demo_models'], capture_output=True)
+        work = TemporaryDirectory(prefix="facet-regression-")
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name)
+        self.models = self.work / "models"
+        self.models.mkdir()
+        subprocess.run([self.cli_bin, "demo", str(self.models)], check=True, capture_output=True)
 
     def test_explicit_help_lists_only_available_commands(self):
         for flag in ('-h', '--help'):
@@ -80,15 +84,15 @@ class FacetRegressionTests(unittest.TestCase):
 
     def test_euler_characteristic_cube(self):
         self.assertTrue(os.path.exists(self.cli_bin), f"Binary not found: {self.cli_bin}")
-        res = subprocess.run([self.cli_bin, 'info', 'demo_models/cube.stl'], capture_output=True, text=True)
+        res = subprocess.run([self.cli_bin, 'info', str(self.models / 'cube.stl')], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0)
         self.assertIn("Euler Characteristic: 2", res.stdout)
         self.assertIn("VALID (Closed 2-Manifold)", res.stdout)
 
     def test_stl_to_obj_conversion(self):
         self.assertTrue(os.path.exists(self.cli_bin), f"Binary not found: {self.cli_bin}")
-        tmp_obj = '/tmp/facet_reg_gear.obj'
-        res = subprocess.run([self.cli_bin, 'convert', 'demo_models/gear.stl', tmp_obj], capture_output=True, text=True)
+        tmp_obj = self.work / 'gear.obj'
+        res = subprocess.run([self.cli_bin, 'convert', str(self.models / 'gear.stl'), str(tmp_obj)], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0)
         self.assertTrue(os.path.exists(tmp_obj))
         self.assertGreater(os.path.getsize(tmp_obj), 100)

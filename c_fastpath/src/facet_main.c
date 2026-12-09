@@ -17,7 +17,6 @@ static void print_usage(const char* prog) {
     printf("  %s info <mesh.stl>              Inspect mesh geometry and manifold topology\n", prog);
     printf("  %s convert <in.stl> <out.obj>    Convert between STL and Wavefront OBJ\n", prog);
     printf("  %s demo <output_dir>             Generate procedural test solids (cube, gear, cylinder)\n", prog);
-    printf("  %s boolean <op> <a.stl> <b.stl> <out.stl>  Perform CSG boolean (union/intersect/diff)\n", prog);
 }
 
 static bool write_demo_mesh(const char* directory, const char* filename,
@@ -42,6 +41,10 @@ int main(int argc, char** argv) {
     }
 
     const char* cmd = argv[1];
+    if (strcmp(cmd, "-h") == 0 || strcmp(cmd, "--help") == 0) {
+        print_usage(argv[0]);
+        return 0;
+    }
 
     if (strcmp(cmd, "info") == 0) {
         if (argc < 3) {
@@ -104,6 +107,6 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    print_usage(argv[0]);
+    fprintf(stderr, "Unknown command: %s (use --help for usage)\n", cmd);
     return 1;
 }

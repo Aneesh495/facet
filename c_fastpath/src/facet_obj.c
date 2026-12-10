@@ -52,6 +52,7 @@ bool facet_obj_write(const FacetMesh* mesh, const char* filepath) {
         );
     }
 
-    fclose(f);
-    return true;
+    bool ok = !ferror(f);
+    // A buffered write can fail only when fclose flushes it.
+    return fclose(f) == 0 && ok;
 }

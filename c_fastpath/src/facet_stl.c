@@ -123,6 +123,7 @@ bool facet_stl_write_binary(const FacetMesh* mesh, const char* filepath, const c
         fwrite(&attr, sizeof(uint16_t), 1, f);
     }
 
-    fclose(f);
-    return true;
+    bool ok = !ferror(f);
+    // A buffered write can fail only when fclose flushes it.
+    return fclose(f) == 0 && ok;
 }

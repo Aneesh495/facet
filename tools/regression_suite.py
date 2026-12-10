@@ -62,6 +62,27 @@ class FacetRegressionTests(unittest.TestCase):
         self.models.mkdir()
         subprocess.run([self.cli_bin, "demo", str(self.models)], check=True, capture_output=True)
 
+    @unittest.skipUnless(Path("/dev/full").is_char_device(), "requires /dev/full")
+    def test_mesh_exports_report_write_failure(self):
+        obj = subprocess.run(
+            [self.cli_bin, "convert", str(self.models / "cube.stl"), "/dev/full"],
+            capture_output=True, text=True,
+        )
+        with self.subTest(format="OBJ"):
+            self.assertNotEqual(obj.returncode, 0)
+            self.assertNotIn("Successfully converted", obj.stdout)
+
+        demo = self.work / "full-demo"
+        demo.mkdir()
+        (demo / "cube.stl").symlink_to("/dev/full")
+        stl = subprocess.run(
+            [self.cli_bin, "demo", str(demo)], capture_output=True, text=True,
+        )
+        with self.subTest(format="STL"):
+            self.assertNotEqual(stl.returncode, 0)
+            self.assertIn("Failed to generate cube.stl", stl.stderr)
+            self.assertFalse((demo / "cylinder.stl").exists())
+
     def test_explicit_help_lists_only_available_commands(self):
         for flag in ('-h', '--help'):
             with self.subTest(flag=flag):

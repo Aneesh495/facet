@@ -68,12 +68,12 @@ FacetMesh* facet_primitive_cylinder(double radius, double height, uint32_t segme
     for (uint32_t i = 0; i < segments; ++i) {
         uint32_t next = (i + 1) % segments;
         // Bottom cap
-        facet_mesh_add_triangle(m, bot_center, bot_ring[next], bot_ring[i]);
+        facet_mesh_add_triangle(m, bot_center, bot_ring[i], bot_ring[next]);
         // Top cap
-        facet_mesh_add_triangle(m, top_center, top_ring[i], top_ring[next]);
+        facet_mesh_add_triangle(m, top_center, top_ring[next], top_ring[i]);
         // Side quad
-        facet_mesh_add_triangle(m, bot_ring[i], bot_ring[next], top_ring[next]);
-        facet_mesh_add_triangle(m, bot_ring[i], top_ring[next], top_ring[i]);
+        facet_mesh_add_triangle(m, bot_ring[i], top_ring[next], bot_ring[next]);
+        facet_mesh_add_triangle(m, bot_ring[i], top_ring[i], top_ring[next]);
     }
 
     free(bot_ring);

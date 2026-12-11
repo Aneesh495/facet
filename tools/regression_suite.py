@@ -8,6 +8,7 @@ Validates critical geometric edge cases:
 4. Negative coordinate bounding box calculation
 5. Wavefront OBJ 1-based vertex index roundtrip
 """
+import struct
 import unittest, os, subprocess
 from contextlib import redirect_stdout
 from io import StringIO
@@ -109,6 +110,22 @@ class FacetRegressionTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
         self.assertIn("Euler Characteristic: 2", res.stdout)
         self.assertIn("VALID (Closed 2-Manifold)", res.stdout)
+
+    def test_cylinder_demo_faces_point_outward(self):
+        stl = (self.models / "cylinder.stl").read_bytes()
+        count, = struct.unpack_from("<I", stl, 80)
+        self.assertEqual(count, 32 * 4)
+        self.assertEqual(len(stl), 84 + count * 50)
+        for index, face in enumerate(struct.iter_unpack("<12fH", stl[84:])):
+            a, b, c = face[3:6], face[6:9], face[9:12]
+            u = [b[i] - a[i] for i in range(3)]
+            v = [c[i] - a[i] for i in range(3)]
+            normal = [u[1] * v[2] - u[2] * v[1],
+                      u[2] * v[0] - u[0] * v[2],
+                      u[0] * v[1] - u[1] * v[0]]
+            centroid = [(a[i] + b[i] + c[i]) / 3 for i in range(3)]
+            self.assertGreater(sum(n * x for n, x in zip(normal, centroid)), 0,
+                               f"triangle {index} points inward")
 
     def test_stl_to_obj_conversion(self):
         self.assertTrue(os.path.exists(self.cli_bin), f"Binary not found: {self.cli_bin}")

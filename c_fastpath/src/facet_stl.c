@@ -83,8 +83,9 @@ bool facet_stl_write_ascii(const FacetMesh* mesh, const char* filepath, const ch
         fprintf(f, "  endfacet\n");
     }
     fprintf(f, "endsolid %s\n", solid_name ? solid_name : "facet_solid");
-    fclose(f);
-    return true;
+    bool ok = !ferror(f);
+    // A buffered write can fail only when fclose flushes it.
+    return fclose(f) == 0 && ok;
 }
 
 bool facet_stl_write_binary(const FacetMesh* mesh, const char* filepath, const char* header_info) {

@@ -19,6 +19,15 @@ void run_test_io(void) {
     assert(read_stl != NULL);
     assert(read_stl->index_count == cyl->index_count);
 
+    assert(facet_stl_write_ascii(cyl, tmp_stl, "Test Cylinder"));
+#ifdef __linux__
+    FILE* full = fopen("/dev/full", "w");
+    if (full) {
+        fclose(full);
+        assert(!facet_stl_write_ascii(cyl, "/dev/full", "Test Cylinder"));
+    }
+#endif
+
     bool ok_obj = facet_obj_write(cyl, tmp_obj);
     assert(ok_obj == true);
 

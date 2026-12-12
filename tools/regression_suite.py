@@ -15,7 +15,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from ascii_viewer import render_ascii
+from ascii_viewer import read_stl_triangles, render_ascii
 
 class AsciiViewerTests(unittest.TestCase):
     def render(self, triangle, width, height, **angles):
@@ -23,6 +23,31 @@ class AsciiViewerTests(unittest.TestCase):
         with redirect_stdout(output):
             render_ascii([triangle], width=width, height=height, **angles)
         return [row[1:-1] for row in output.getvalue().splitlines()[1:-1]]
+
+    def test_reads_a_standard_ascii_stl_triangle(self):
+        with TemporaryDirectory() as work:
+            model = Path(work) / "triangle.stl"
+            model.write_text(
+                "solid triangle\n"
+                "  facet normal 0 0 1\n"
+                "    outer loop\n"
+                "      vertex 0 0 0\n"
+                "      vertex 2 0 0\n"
+                "      vertex 0 3 0\n"
+                "    endloop\n"
+                "  endfacet\n"
+                "endsolid triangle\n",
+                encoding="ascii",
+            )
+            expected = [((0, 0, 1), (0, 0, 0), (2, 0, 0), (0, 3, 0))]
+            self.assertEqual(read_stl_triangles(model), expected)
+
+            binary = Path(work) / "binary.stl"
+            binary.write_bytes(
+                b"solid binary".ljust(80, b" ")
+                + struct.pack("<I12fH", 1, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0)
+            )
+            self.assertEqual(read_stl_triangles(binary), expected)
 
     def test_rotated_mesh_is_framed_in_narrow_terminal(self):
         triangle = ((1, 0, 0), (-4, -1, -4), (4, -1, 4), (0, 3, 0))

@@ -5,6 +5,27 @@ Renders shaded wireframes and depth-buffered projections of STL models directly 
 """
 import sys, math, struct
 
+def _read_ascii_facets(stream):
+    triangles = []
+    normal = None
+    vertices = []
+    for line in stream:
+        words = line.split()
+        if not words:
+            continue
+        if words[:2] == [b"facet", b"normal"]:
+            normal = tuple(map(float, words[2:]))
+            vertices = []
+        elif words[0] == b"vertex":
+            vertices.append(tuple(map(float, words[1:])))
+        elif words[0] == b"endfacet":
+            if normal is None or len(normal) != 3 or len(vertices) != 3 or any(len(v) != 3 for v in vertices):
+                raise ValueError("Invalid ASCII STL facet")
+            triangles.append((normal, *vertices))
+            normal = None
+    return triangles
+
+
 def read_stl_triangles(filepath):
     triangles = []
     with open(filepath, 'rb') as f:
@@ -13,6 +34,11 @@ def read_stl_triangles(filepath):
         if len(num_tri_bytes) < 4:
             return triangles
         num_triangles = struct.unpack('<I', num_tri_bytes)[0]
+        size = f.seek(0, 2)
+        if header.lstrip().startswith(b"solid") and size != 84 + 50 * num_triangles:
+            f.seek(0)
+            return _read_ascii_facets(f)
+        f.seek(84)
         for _ in range(num_triangles):
             data = f.read(50)
             if len(data) < 50:

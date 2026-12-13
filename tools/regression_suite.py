@@ -9,6 +9,7 @@ Validates critical geometric edge cases:
 5. Wavefront OBJ 1-based vertex index roundtrip
 """
 import struct
+import sys
 import unittest, os, subprocess
 from contextlib import redirect_stdout
 from io import StringIO
@@ -48,6 +49,21 @@ class AsciiViewerTests(unittest.TestCase):
                 + struct.pack("<I12fH", 1, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0)
             )
             self.assertEqual(read_stl_triangles(binary), expected)
+
+    def test_truncated_binary_mesh_is_not_rendered(self):
+        with TemporaryDirectory() as work:
+            model = Path(work) / "short.stl"
+            complete = struct.pack("<12fH", 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0)
+            model.write_bytes(b"binary mesh".ljust(80, b" ") + struct.pack("<I", 2)
+                              + complete + complete[:10])
+            with self.assertRaisesRegex(ValueError, r"declares 2 facets.*second|declares 2 facets.*incomplete"):
+                read_stl_triangles(model)
+            result = subprocess.run([sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("declares 2 facets", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
 
     def test_rotated_mesh_is_framed_in_narrow_terminal(self):
         triangle = ((1, 0, 0), (-4, -1, -4), (4, -1, 4), (0, 3, 0))

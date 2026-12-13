@@ -38,11 +38,13 @@ def read_stl_triangles(filepath):
         if header.lstrip().startswith(b"solid") and size != 84 + 50 * num_triangles:
             f.seek(0)
             return _read_ascii_facets(f)
+        if size < 84 + 50 * num_triangles:
+            raise ValueError(f"Binary STL declares {num_triangles} facets, but the file is incomplete")
         f.seek(84)
         for _ in range(num_triangles):
             data = f.read(50)
             if len(data) < 50:
-                break
+                raise ValueError(f"Binary STL declares {num_triangles} facets, but the file is incomplete")
             floats = struct.unpack('<12fH', data)
             normal = (floats[0], floats[1], floats[2])
             v0 = (floats[3], floats[4], floats[5])
@@ -139,6 +141,10 @@ if __name__ == '__main__':
     if len(sys.argv) < 2:
         print("Usage: ascii_viewer.py <mesh.stl>")
         sys.exit(1)
-    tris = read_stl_triangles(sys.argv[1])
+    try:
+        tris = read_stl_triangles(sys.argv[1])
+    except (OSError, ValueError) as exc:
+        print(f"Cannot render STL: {exc}", file=sys.stderr)
+        sys.exit(1)
     print(f"Loaded {len(tris)} facets from {sys.argv[1]}")
     render_ascii(tris)

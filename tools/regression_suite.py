@@ -18,6 +18,35 @@ from tempfile import TemporaryDirectory
 
 from ascii_viewer import read_stl_triangles, render_ascii
 
+class DemoGeneratorTests(unittest.TestCase):
+    def test_built_cli_generates_all_meshes_from_another_directory(self):
+        script = Path(__file__).resolve().with_name("cad_generator.py")
+        with TemporaryDirectory() as work:
+            result = subprocess.run(
+                [sys.executable, str(script), "generated"],
+                cwd=work, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            files = sorted((Path(work) / "generated").glob("*.stl"))
+            self.assertEqual([path.name for path in files],
+                             ["cube.stl", "cylinder.stl", "gear.stl"])
+            self.assertTrue(all(path.stat().st_size > 84 for path in files))
+
+    def test_missing_native_build_fails_without_creating_output(self):
+        script = Path(__file__).resolve().with_name("cad_generator.py")
+        with TemporaryDirectory() as work:
+            copied = Path(work) / "tools" / script.name
+            copied.parent.mkdir()
+            copied.write_bytes(script.read_bytes())
+            result = subprocess.run(
+                [sys.executable, str(copied), "generated"],
+                cwd=work, capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("not built", result.stderr)
+            self.assertFalse((Path(work) / "generated").exists())
+
+
 class AsciiViewerTests(unittest.TestCase):
     def render(self, triangle, width, height, **angles):
         output = StringIO()

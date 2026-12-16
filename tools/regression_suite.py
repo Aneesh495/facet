@@ -102,16 +102,18 @@ class AsciiViewerTests(unittest.TestCase):
         with TemporaryDirectory() as work:
             model = Path(work) / "short.stl"
             complete = struct.pack("<12fH", 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0)
-            model.write_bytes(b"binary mesh".ljust(80, b" ") + struct.pack("<I", 2)
-                              + complete + complete[:10])
-            with self.assertRaisesRegex(ValueError, r"declares 2 facets.*second|declares 2 facets.*incomplete"):
-                read_stl_triangles(model)
-            result = subprocess.run([sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)],
-                                    capture_output=True, text=True, timeout=10)
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertEqual(result.stdout, "")
-            self.assertIn("declares 2 facets", result.stderr)
-            self.assertNotIn("Traceback", result.stderr)
+            for header in (b"binary mesh", b"solid binary"):
+                with self.subTest(header=header):
+                    model.write_bytes(header.ljust(80, b" ") + struct.pack("<I", 2)
+                                      + complete + complete[:10])
+                    with self.assertRaisesRegex(ValueError, r"declares 2 facets.*second|declares 2 facets.*incomplete"):
+                        read_stl_triangles(model)
+                    result = subprocess.run([sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)],
+                                            capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("declares 2 facets", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
 
     def test_rotated_mesh_is_framed_in_narrow_terminal(self):
         triangle = ((1, 0, 0), (-4, -1, -4), (4, -1, 4), (0, 3, 0))

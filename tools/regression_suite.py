@@ -79,6 +79,25 @@ class AsciiViewerTests(unittest.TestCase):
             )
             self.assertEqual(read_stl_triangles(binary), expected)
 
+    def test_truncated_header_fails_but_valid_empty_mesh_loads(self):
+        with TemporaryDirectory() as work:
+            model = Path(work) / "mesh.stl"
+            cli = [sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)]
+            for payload in (b"", b"binary mesh".ljust(80, b" ") + b"\0",
+                            b"solid binary".ljust(80, b" ") + b"\0"):
+                with self.subTest(size=len(payload)):
+                    model.write_bytes(payload)
+                    result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("incomplete binary STL header", result.stderr)
+            for payload in (b"binary mesh".ljust(80, b" ") + struct.pack("<I", 0),
+                            b"solid empty\nendsolid empty\n"):
+                model.write_bytes(payload)
+                result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Loaded 0 facets", result.stdout)
+
     def test_truncated_binary_mesh_is_not_rendered(self):
         with TemporaryDirectory() as work:
             model = Path(work) / "short.stl"

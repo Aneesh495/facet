@@ -42,7 +42,11 @@ def read_stl_triangles(filepath):
             raise ValueError("incomplete binary STL header")
         num_triangles = struct.unpack('<I', num_tri_bytes)[0]
         size = f.seek(0, 2)
-        if header.lstrip().startswith(b"solid") and size != 84 + 50 * num_triangles:
+        # Binary headers may also begin with "solid". The binary count often
+        # supplies the first NUL even when that header is entirely printable.
+        if (header.lstrip().split()[:1] == [b"solid"]
+                and b"\0" not in header + num_tri_bytes
+                and size != 84 + 50 * num_triangles):
             f.seek(0)
             return _read_ascii_facets(f)
         if size < 84 + 50 * num_triangles:

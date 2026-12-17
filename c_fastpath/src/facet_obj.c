@@ -1,8 +1,46 @@
 #include "facet_mesh.h"
 #include "facet_math.h"
 #include "facet_obj.h"
+#include <ctype.h>
+#include <errno.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+static bool read_positive_index(const char** cursor, uintmax_t* index) {
+    const char* p = *cursor;
+    if (!isdigit((unsigned char)*p)) return false;
+    errno = 0;
+    char* end;
+    uintmax_t value = strtoumax(p, &end, 10);
+    if (errno == ERANGE || value == 0) return false;
+    *index = value;
+    *cursor = end;
+    return true;
+}
+
+static bool read_face_vertex(const char** cursor, size_t vertices, uint32_t* result) {
+    const char* p = *cursor;
+    while (isspace((unsigned char)*p)) ++p;
+    uintmax_t vertex, ignored;
+    if (!read_positive_index(&p, &vertex) || vertex > vertices ||
+        vertex - 1 > UINT32_MAX) return false;
+
+    // OBJ faces may include texture and/or normal indices. Facet stores
+    // positions only and computes its own normals.
+    if (*p == '/') {
+        ++p;
+        if (*p != '/' && !read_positive_index(&p, &ignored)) return false;
+        if (*p == '/') {
+            ++p;
+            if (!read_positive_index(&p, &ignored)) return false;
+        }
+    }
+    if (*p && *p != '#' && !isspace((unsigned char)*p)) return false;
+    *result = (uint32_t)(vertex - 1);
+    *cursor = p;
+    return true;
+}
 
 FacetMesh* facet_obj_read(const char* filepath) {
     FILE* f = fopen(filepath, "r");
@@ -17,13 +55,13 @@ FacetMesh* facet_obj_read(const char* filepath) {
             if (sscanf(line + 2, "%lf %lf %lf", &x, &y, &z) == 3) {
                 facet_mesh_add_vertex(m, facet_vec3_create(x, y, z));
             }
-        } else if (line[0] == 'f' && line[1] == ' ') {
+        } else if (line[0] == 'f' && isspace((unsigned char)line[1])) {
+            const char* face = line + 2;
             uint32_t i0, i1, i2;
-            if (sscanf(line + 2, "%u %u %u", &i0, &i1, &i2) == 3) {
-                // Wavefront OBJ is 1-indexed
-                if (i0 > 0 && i1 > 0 && i2 > 0) {
-                    facet_mesh_add_triangle(m, i0 - 1, i1 - 1, i2 - 1);
-                }
+            if (read_face_vertex(&face, m->vertex_count, &i0) &&
+                read_face_vertex(&face, m->vertex_count, &i1) &&
+                read_face_vertex(&face, m->vertex_count, &i2)) {
+                facet_mesh_add_triangle(m, i0, i1, i2);
             }
         }
     }

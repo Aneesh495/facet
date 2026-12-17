@@ -35,6 +35,24 @@ void run_test_io(void) {
     assert(read_obj != NULL);
     assert(read_obj->vertex_count == cyl->vertex_count);
 
+    // All three standard OBJ index spellings describe the same valid triangle.
+    FILE* indexed_obj = fopen(tmp_obj, "w");
+    assert(indexed_obj != NULL);
+    assert(fputs("v 0 0 0\nv 1 0 0\nv 0 1 0\n"
+                 "vt 0 0\nvt 1 0\nvt 0 1\nvn 0 0 1\n"
+                 "f 1/1 2/2 3/3\n"
+                 "f 1//1 2//1 3//1\n"
+                 "f 1/1/1 2/2/1 3/3/1 # textured triangle\n", indexed_obj) != EOF);
+    assert(fclose(indexed_obj) == 0);
+    FacetMesh* indexed = facet_obj_read(tmp_obj);
+    assert(indexed != NULL);
+    assert(indexed->vertex_count == 3);
+    assert(indexed->index_count == 9);
+    for (size_t i = 0; i < 9; ++i) {
+        assert(indexed->indices[i] == i % 3);
+    }
+    facet_mesh_free(indexed);
+
     facet_mesh_free(cyl);
     facet_mesh_free(read_stl);
     facet_mesh_free(read_obj);

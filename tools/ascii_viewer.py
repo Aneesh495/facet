@@ -78,7 +78,7 @@ def render_ascii(triangles, width=80, height=36, yaw=0.6, pitch=0.4):
         z1 = -x * sin_y + z * cos_y
         return x1, y * cos_p - z1 * sin_p, y * sin_p + z1 * cos_p
 
-    rotated = [(normal, rotate(v0), rotate(v1), rotate(v2))
+    rotated = [(rotate(normal), rotate(v0), rotate(v1), rotate(v2))
                for normal, v0, v1, v2 in triangles]
     points = (point for _, v0, v1, v2 in rotated for point in (v0, v1, v2))
     x0, y0, _ = next(points)
@@ -109,6 +109,7 @@ def render_ascii(triangles, width=80, height=36, yaw=0.6, pitch=0.4):
     frame = [[' ' for _ in range(width)] for _ in range(height)]
     shading_chars = " .:-=+*#%@"
 
+    # The light is fixed in view coordinates, as are the rotated normals.
     light_dir = (0.577, 0.577, 0.577)
 
     for normal, v0, v1, v2 in rotated:

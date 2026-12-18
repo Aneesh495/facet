@@ -123,6 +123,18 @@ class AsciiViewerTests(unittest.TestCase):
         self.assertGreater(min(columns), 0)
         self.assertLess(max(columns), 20)
 
+    def test_rotated_triangle_uses_its_rotated_surface_normal(self):
+        from math import cos, sin, pi
+
+        triangle = ((0, 0, 1), (0, 0, 0), (4, 0, 0), (0, 3, 0))
+        yaw = pi / 4
+        rotated = tuple((x * cos(yaw) + z * sin(yaw), y, -x * sin(yaw) + z * cos(yaw))
+                        for x, y, z in triangle)
+        reference = self.render(rotated, 36, 23, yaw=0, pitch=0)
+        actual = self.render(triangle, 36, 23, yaw=yaw, pitch=0)
+        self.assertEqual({ch for row in reference for ch in row if ch != " "}, {"#"})
+        self.assertEqual(actual, reference)
+
     def test_mesh_at_large_scale_draws_same_wireframe(self):
         normal = (1, 0, 0)
         vertices = ((0, 0, -6), (2, 0, -5), (1, 2, 5))

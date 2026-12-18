@@ -98,6 +98,25 @@ class AsciiViewerTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("Loaded 0 facets", result.stdout)
 
+    def test_incomplete_ascii_mesh_is_not_rendered(self):
+        prefix = ("solid model\nfacet normal 0 0 1\nouter loop\n"
+                  "vertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\n"
+                  "endloop\nendfacet\n")
+        with TemporaryDirectory() as work:
+            model = Path(work) / "model.stl"
+            cli = [sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)]
+            for suffix in ("", "facet normal 1 0 0\nendsolid model\n"):
+                with self.subTest(suffix=suffix):
+                    model.write_text(prefix + suffix)
+                    result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("Incomplete ASCII STL", result.stderr)
+            model.write_text(prefix + "endsolid model\n")
+            result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Loaded 1 facets", result.stdout)
+
     def test_truncated_binary_mesh_is_not_rendered(self):
         with TemporaryDirectory() as work:
             model = Path(work) / "short.stl"

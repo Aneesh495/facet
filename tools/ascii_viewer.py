@@ -43,7 +43,7 @@ def read_stl_triangles(filepath):
         num_tri_bytes = f.read(4)
         if len(num_tri_bytes) < 4:
             short_file = header + num_tri_bytes
-            lines = short_file.splitlines()
+            lines = short_file.strip().splitlines()
             if (b"\0" not in short_file and lines
                     and lines[0].split()[:1] == [b"solid"]
                     and lines[-1].split()[:1] == [b"endsolid"]):

@@ -92,7 +92,8 @@ class AsciiViewerTests(unittest.TestCase):
                     self.assertEqual(result.stdout, "")
                     self.assertIn("incomplete binary STL header", result.stderr)
             for payload in (b"binary mesh".ljust(80, b" ") + struct.pack("<I", 0),
-                            b"solid empty\nendsolid empty\n"):
+                            b"solid empty\nendsolid empty\n",
+                            b"\r\n  solid empty\r\nendsolid empty\r\n \r\n"):
                 model.write_bytes(payload)
                 result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
                 self.assertEqual(result.returncode, 0, result.stderr)

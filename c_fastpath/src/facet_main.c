@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include <time.h>
 
 static void print_usage(const char* prog) {
@@ -88,11 +89,18 @@ int main(int argc, char** argv) {
             printf("Failed to read input mesh: %s\n", argv[2]);
             return 1;
         }
+        errno = 0;
         bool ok = facet_obj_write(m, argv[3]);
+        int write_errno = errno;
         facet_mesh_free(m);
         if (ok) {
             printf("Successfully converted %s -> %s\n", argv[2], argv[3]);
             return 0;
+        }
+        if (write_errno != 0) {
+            fprintf(stderr, "Failed to write output mesh: %s: %s\n", argv[3], strerror(write_errno));
+        } else {
+            fprintf(stderr, "Failed to write output mesh: %s\n", argv[3]);
         }
         return 1;
     }

@@ -207,6 +207,8 @@ class FacetRegressionTests(unittest.TestCase):
         with self.subTest(format="OBJ"):
             self.assertNotEqual(obj.returncode, 0)
             self.assertNotIn("Successfully converted", obj.stdout)
+            # The write itself succeeds; only the flush at close fails.
+            self.assertIn("Failed to write output mesh: /dev/full: No space left on device", obj.stderr)
 
         demo = self.work / "full-demo"
         demo.mkdir()
@@ -218,6 +220,19 @@ class FacetRegressionTests(unittest.TestCase):
             self.assertNotEqual(stl.returncode, 0)
             self.assertIn("Failed to generate cube.stl", stl.stderr)
             self.assertFalse((demo / "cylinder.stl").exists())
+
+    def test_convert_reports_unwritable_output_path(self):
+        missing = self.work / "missing-dir" / "cube.obj"
+        for target, reason in ((missing, "No such file or directory"), (self.models, "Is a directory")):
+            with self.subTest(target=str(target)):
+                result = subprocess.run(
+                    [self.cli_bin, "convert", str(self.models / "cube.stl"), str(target)],
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"Failed to write output mesh: {target}: {reason}", result.stderr)
+                self.assertNotIn("Successfully converted", result.stdout)
+        self.assertFalse(missing.exists())
 
     def test_explicit_help_lists_only_available_commands(self):
         for flag in ('-h', '--help'):

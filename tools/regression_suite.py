@@ -185,6 +185,18 @@ class FacetRegressionTests(unittest.TestCase):
         self.models.mkdir()
         subprocess.run([self.cli_bin, "demo", str(self.models)], check=True, capture_output=True)
 
+    def test_demo_supports_valid_output_paths_longer_than_512_bytes(self):
+        with TemporaryDirectory() as temp:
+            output = Path(temp).joinpath(*(["nested-" + "x" * 92] * 6))
+            output.mkdir(parents=True)
+            result = subprocess.run(
+                [self.cli_bin, "demo", str(output)],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(sorted(p.name for p in output.glob("*.stl")),
+                             ["cube.stl", "cylinder.stl", "gear.stl"])
+
     @unittest.skipUnless(Path("/dev/full").is_char_device(), "requires /dev/full")
     def test_mesh_exports_report_write_failure(self):
         obj = subprocess.run(

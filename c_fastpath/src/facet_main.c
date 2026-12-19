@@ -21,17 +21,21 @@ static void print_usage(const char* prog) {
 
 static bool write_demo_mesh(const char* directory, const char* filename,
                             const char* label, FacetMesh* mesh) {
-    char path[512];
-    int length = snprintf(path, sizeof(path), "%s/%s", directory, filename);
-    bool ok = length >= 0 && (size_t)length < sizeof(path) &&
-              facet_stl_write_binary(mesh, path, label);
+    int length = snprintf(NULL, 0, "%s/%s", directory, filename);
+    char* path = length < 0 ? NULL : malloc((size_t)length + 1);
+    bool ok = false;
+    if (path) {
+        snprintf(path, (size_t)length + 1, "%s/%s", directory, filename);
+        ok = facet_stl_write_binary(mesh, path, label);
+    }
     facet_mesh_free(mesh);
     if (!ok) {
         fprintf(stderr, "Failed to generate %s in %s\n", filename, directory);
-        return false;
+    } else {
+        printf("Generated: %s\n", path);
     }
-    printf("Generated: %s\n", path);
-    return true;
+    free(path);
+    return ok;
 }
 
 int main(int argc, char** argv) {

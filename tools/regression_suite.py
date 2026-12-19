@@ -207,6 +207,8 @@ class FacetRegressionTests(unittest.TestCase):
         with self.subTest(format="OBJ"):
             self.assertNotEqual(obj.returncode, 0)
             self.assertNotIn("Successfully converted", obj.stdout)
+            # The write itself succeeds; only the flush at close fails.
+            self.assertIn("Failed to write output mesh: /dev/full: No space left on device", obj.stderr)
 
         demo = self.work / "full-demo"
         demo.mkdir()

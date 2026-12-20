@@ -135,6 +135,27 @@ class AsciiViewerTests(unittest.TestCase):
                     self.assertIn("declares 2 facets", result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
 
+    def test_rejects_nonfinite_mesh_coordinates_before_rendering(self):
+        with TemporaryDirectory() as work:
+            model = Path(work) / "nonfinite.stl"
+            cli = [sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)]
+            fixtures = {
+                "ASCII": (b"solid model\nfacet normal 0 0 1\nouter loop\n"
+                          b"vertex nan 0 0\nvertex 1 0 0\nvertex 0 1 0\n"
+                          b"endloop\nendfacet\nendsolid model\n"),
+                "binary": (b"binary mesh".ljust(80, b" ")
+                           + struct.pack("<I12fH", 1, 0, 0, 1, 0, 0, 0,
+                                         float("inf"), 0, 0, 0, 1, 0, 0)),
+            }
+            for encoding, payload in fixtures.items():
+                with self.subTest(encoding=encoding):
+                    model.write_bytes(payload)
+                    result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertIn("non-finite", result.stderr)
+                    self.assertEqual(result.stdout, "")
+
     def test_rotated_mesh_is_framed_in_narrow_terminal(self):
         triangle = ((1, 0, 0), (-4, -1, -4), (4, -1, 4), (0, 3, 0))
         rows = self.render(triangle, 21, 70, yaw=0.8, pitch=0.5)

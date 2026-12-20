@@ -128,7 +128,8 @@ def render_ascii(triangles, width=80, height=36, yaw=0.6, pitch=0.4):
         p2 = project(v2)
 
         # Flat shading based on light dot product
-        nl = normal[0]*light_dir[0] + normal[1]*light_dir[1] + normal[2]*light_dir[2]
+        length = math.hypot(*normal)
+        nl = sum((axis / length) * light for axis, light in zip(normal, light_dir)) if length else 0.0
         intensity = max(0.0, min(1.0, nl * 0.7 + 0.3))
         char_idx = int(intensity * (len(shading_chars) - 1))
         char = shading_chars[char_idx]

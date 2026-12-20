@@ -143,6 +143,14 @@ class AsciiViewerTests(unittest.TestCase):
         self.assertGreater(min(columns), 0)
         self.assertLess(max(columns), 20)
 
+    def test_shading_depends_on_normal_direction_not_magnitude(self):
+        vertices = ((0, 0, 0), (4, 0, 0), (0, 3, 0))
+        expected = self.render(((0, 0, 1), *vertices), 36, 23, yaw=0, pitch=0)
+        for scale in (0.25, 4.0):
+            with self.subTest(scale=scale):
+                actual = self.render(((0, 0, scale), *vertices), 36, 23, yaw=0, pitch=0)
+                self.assertEqual(actual, expected)
+
     def test_rotated_triangle_uses_its_rotated_surface_normal(self):
         from math import cos, sin, pi
 

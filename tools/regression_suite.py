@@ -19,6 +19,25 @@ from tempfile import TemporaryDirectory
 from ascii_viewer import read_stl_triangles, render_ascii
 
 class DemoGeneratorTests(unittest.TestCase):
+    def test_native_demo_creates_a_missing_output_directory(self):
+        binary = Path(__file__).resolve().parents[1] / "c_fastpath" / "bin" / "facet"
+        with TemporaryDirectory() as work:
+            cmd = [str(binary), "demo", "new output"]
+            for _ in range(2):
+                result = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                files = sorted((Path(work) / "new output").glob("*.stl"))
+                self.assertEqual([f.name for f in files], ["cube.stl", "cylinder.stl", "gear.stl"])
+                self.assertTrue(all(f.stat().st_size > 84 for f in files))
+
+            blocked = Path(work) / "not a directory"
+            blocked.write_text("keep me")
+            result = subprocess.run([str(binary), "demo", blocked.name], cwd=work,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("output directory", result.stderr)
+            self.assertEqual(blocked.read_text(), "keep me")
+
     def test_built_cli_generates_all_meshes_from_another_directory(self):
         script = Path(__file__).resolve().with_name("cad_generator.py")
         with TemporaryDirectory() as work:

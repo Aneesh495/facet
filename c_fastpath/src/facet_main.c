@@ -11,6 +11,10 @@
 #include <string.h>
 #include <errno.h>
 #include <time.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 
 static void print_usage(const char* prog) {
     printf("Facet: Verified 3D Constructive Solid Geometry Engine\n");
@@ -18,6 +22,28 @@ static void print_usage(const char* prog) {
     printf("  %s info <mesh.stl>              Inspect mesh geometry and manifold topology\n", prog);
     printf("  %s convert <in.stl> <out.obj>    Convert between STL and Wavefront OBJ\n", prog);
     printf("  %s demo <output_dir>             Generate procedural test solids (cube, gear, cylinder)\n", prog);
+}
+
+static bool prepare_demo_directory(const char* path) {
+#ifdef _WIN32
+    int status = _mkdir(path);
+#else
+    int status = mkdir(path, 0777);
+#endif
+    if (status == 0) return true;
+    if (errno == EEXIST) {
+        struct stat info;
+        if (stat(path, &info) == 0) {
+#ifdef _WIN32
+            if ((info.st_mode & _S_IFMT) == _S_IFDIR) return true;
+#else
+            if (S_ISDIR(info.st_mode)) return true;
+#endif
+            errno = ENOTDIR;
+        }
+    }
+    fprintf(stderr, "Cannot prepare demo output directory: %s: %s\n", path, strerror(errno));
+    return false;
 }
 
 static bool write_demo_mesh(const char* directory, const char* filename,
@@ -107,6 +133,7 @@ int main(int argc, char** argv) {
 
     if (strcmp(cmd, "demo") == 0) {
         const char* out_dir = (argc >= 3) ? argv[2] : ".";
+        if (!prepare_demo_directory(out_dir)) return 1;
         if (!write_demo_mesh(out_dir, "cube.stl", "Facet Demo Cube",
                              facet_primitive_cube(10.0, 10.0, 10.0)) ||
             !write_demo_mesh(out_dir, "cylinder.stl", "Facet Demo Cylinder",

@@ -5,6 +5,11 @@ Renders shaded wireframes and depth-buffered projections of STL models directly 
 """
 import sys, math, struct
 
+def _require_finite_facet(values):
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("STL facet contains a non-finite coordinate or normal")
+
+
 def _read_ascii_facets(stream):
     triangles = []
     normal = None
@@ -29,6 +34,7 @@ def _read_ascii_facets(stream):
         elif words[0] == b"endfacet":
             if normal is None or len(normal) != 3 or len(vertices) != 3 or any(len(v) != 3 for v in vertices):
                 raise ValueError("Invalid ASCII STL facet")
+            _require_finite_facet(value for point in (normal, *vertices) for value in point)
             triangles.append((normal, *vertices))
             normal = None
     if not closed:
@@ -67,6 +73,7 @@ def read_stl_triangles(filepath):
             if len(data) < 50:
                 raise ValueError(f"Binary STL declares {num_triangles} facets, but the file is incomplete")
             floats = struct.unpack('<12fH', data)
+            _require_finite_facet(floats[:12])
             normal = (floats[0], floats[1], floats[2])
             v0 = (floats[3], floats[4], floats[5])
             v1 = (floats[6], floats[7], floats[8])

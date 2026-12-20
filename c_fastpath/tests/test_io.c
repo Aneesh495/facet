@@ -42,13 +42,19 @@ void run_test_io(void) {
                  "vt 0 0\nvt 1 0\nvt 0 1\nvn 0 0 1\n"
                  "f 1/1 2/2 3/3\n"
                  "f 1//1 2//1 3//1\n"
-                 "f 1/1/1 2/2/1 3/3/1 # textured triangle\n", indexed_obj) != EOF);
+                 "f 1/1/1 2/2/1 3/3/1 # textured triangle\n"
+                 "f -3/-3/-1 -2/-2/-1 -1/-1/-1 # relative triangle\n"
+                 "f -3//-1 2//1 -1//-1 # mixed relative triangle\n"
+                 "f -4 -2 -1\n"
+                 "f 0 2 3\n"
+                 "f -0 -2 -1\n"
+                 "f -99999999999999999999999999 -2 -1\n", indexed_obj) != EOF);
     assert(fclose(indexed_obj) == 0);
     FacetMesh* indexed = facet_obj_read(tmp_obj);
     assert(indexed != NULL);
     assert(indexed->vertex_count == 3);
-    assert(indexed->index_count == 9);
-    for (size_t i = 0; i < 9; ++i) {
+    assert(indexed->index_count == 15);
+    for (size_t i = 0; i < 15; ++i) {
         assert(indexed->indices[i] == i % 3);
     }
     facet_mesh_free(indexed);

@@ -7,14 +7,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static bool read_positive_index(const char** cursor, uintmax_t* index) {
+static bool read_index(const char** cursor, uintmax_t* magnitude, bool* relative) {
     const char* p = *cursor;
+    const bool negative = *p == '-';
+    if (negative) ++p;
     if (!isdigit((unsigned char)*p)) return false;
     errno = 0;
     char* end;
     uintmax_t value = strtoumax(p, &end, 10);
     if (errno == ERANGE || value == 0) return false;
-    *index = value;
+    *magnitude = value;
+    *relative = negative;
     *cursor = end;
     return true;
 }
@@ -23,21 +26,23 @@ static bool read_face_vertex(const char** cursor, size_t vertices, uint32_t* res
     const char* p = *cursor;
     while (isspace((unsigned char)*p)) ++p;
     uintmax_t vertex, ignored;
-    if (!read_positive_index(&p, &vertex) || vertex > vertices ||
-        vertex - 1 > UINT32_MAX) return false;
+    bool relative, ignored_relative;
+    if (!read_index(&p, &vertex, &relative) || vertex > vertices) return false;
+    const uintmax_t position = relative ? vertices - vertex : vertex - 1;
+    if (position > UINT32_MAX) return false;
 
     // OBJ faces may include texture and/or normal indices. Facet stores
     // positions only and computes its own normals.
     if (*p == '/') {
         ++p;
-        if (*p != '/' && !read_positive_index(&p, &ignored)) return false;
+        if (*p != '/' && !read_index(&p, &ignored, &ignored_relative)) return false;
         if (*p == '/') {
             ++p;
-            if (!read_positive_index(&p, &ignored)) return false;
+            if (!read_index(&p, &ignored, &ignored_relative)) return false;
         }
     }
     if (*p && *p != '#' && !isspace((unsigned char)*p)) return false;
-    *result = (uint32_t)(vertex - 1);
+    *result = (uint32_t)position;
     *cursor = p;
     return true;
 }

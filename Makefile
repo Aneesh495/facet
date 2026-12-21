@@ -24,7 +24,7 @@ test: c-build
 	./c_fastpath/bin/test_runner
 	@echo "=== Running Python Regression Suite ==="
 	python3 tools/regression_suite.py
-	python3 tools/equivalence_checker.py
+	CC="$(CC)" python3 tools/equivalence_checker.py
 
 demo: c-build
 	@echo "=== Generating Demo CAD Models ==="
@@ -34,7 +34,7 @@ demo: c-build
 
 benchmark: c-build
 	@echo "=== Running Performance Benchmarks ==="
-	python3 tools/equivalence_checker.py
+	CC="$(CC)" python3 tools/equivalence_checker.py
 
 clean:
 	rm -rf _build/ *.agdai c_fastpath/bin/ c_fastpath/test_runner c_fastpath/facet demo_models/ output/

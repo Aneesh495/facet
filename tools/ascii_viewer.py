@@ -14,16 +14,26 @@ def _read_ascii_facets(stream):
     triangles = []
     normal = None
     vertices = []
-    closed = False
+    solid_open = False
+    saw_solid = False
     for line in stream:
         words = line.split()
         if not words:
             continue
+        if words[0] == b"solid":
+            if solid_open:
+                raise ValueError("Incomplete ASCII STL: missing endsolid")
+            saw_solid = solid_open = True
+            continue
         if words[0] == b"endsolid":
             if normal is not None:
                 raise ValueError("Incomplete ASCII STL facet")
-            closed = True
-            break
+            if not solid_open:
+                raise ValueError("Unexpected ASCII STL endsolid")
+            solid_open = False
+            continue
+        if not solid_open:
+            raise ValueError("Expected ASCII STL solid")
         if words[:2] == [b"facet", b"normal"]:
             if normal is not None:
                 raise ValueError("Incomplete ASCII STL facet")
@@ -37,7 +47,7 @@ def _read_ascii_facets(stream):
             _require_finite_facet(value for point in (normal, *vertices) for value in point)
             triangles.append((normal, *vertices))
             normal = None
-    if not closed:
+    if not saw_solid or solid_open:
         raise ValueError("Incomplete ASCII STL: missing endsolid")
     return triangles
 

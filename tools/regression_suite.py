@@ -98,6 +98,29 @@ class AsciiViewerTests(unittest.TestCase):
             )
             self.assertEqual(read_stl_triangles(binary), expected)
 
+    def test_reads_all_named_solids_in_a_combined_ascii_export(self):
+        def solid(name, offset):
+            return (
+                f"solid {name}\n"
+                "  facet normal 0 0 1\n"
+                "    outer loop\n"
+                f"      vertex {offset} 0 0\n"
+                f"      vertex {offset + 2} 0 0\n"
+                f"      vertex {offset} 3 0\n"
+                "    endloop\n"
+                "  endfacet\n"
+                f"endsolid {name}\n"
+            )
+
+        with TemporaryDirectory() as work:
+            model = Path(work) / "assembly.stl"
+            model.write_text(solid("base", 0) + "\n" + solid("insert", 10), encoding="ascii")
+            triangles = read_stl_triangles(model)
+            self.assertEqual([triangle[1] for triangle in triangles], [(0, 0, 0), (10, 0, 0)])
+            model.write_text(solid("base", 0) + solid("insert", 10).split("endsolid")[0], encoding="ascii")
+            with self.assertRaisesRegex(ValueError, "missing endsolid"):
+                read_stl_triangles(model)
+
     def test_truncated_header_fails_but_valid_empty_mesh_loads(self):
         with TemporaryDirectory() as work:
             model = Path(work) / "mesh.stl"

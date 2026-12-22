@@ -121,6 +121,34 @@ class AsciiViewerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing endsolid"):
                 read_stl_triangles(model)
 
+    def test_malformed_ascii_facet_structure_is_not_rendered(self):
+        valid = ("solid model\nfacet normal 0 0 1\nouter loop\n"
+                 "vertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\n"
+                 "endloop\nendfacet\nendsolid model\n")
+        fixtures = {
+            "missing loop start": valid.replace("outer loop\n", ""),
+            "missing loop end": valid.replace("endloop\n", ""),
+            "vertex outside loop": valid.replace("endloop\n", "endloop\nvertex 4 5 6\n"),
+            "unexpected command": valid.replace("outer loop\n", "outer loop\nunknown value\n"),
+            "duplicate loop": valid.replace("outer loop\n", "outer loop\nouter loop\n"),
+            "orphan vertex": valid.replace("facet normal", "vertex 9 9 9\nfacet normal"),
+        }
+        with TemporaryDirectory() as work:
+            model = Path(work) / "malformed.stl"
+            cli = [sys.executable, str(Path(__file__).with_name("ascii_viewer.py")), str(model)]
+            for name, data in fixtures.items():
+                with self.subTest(name=name):
+                    model.write_text(data)
+                    result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("ASCII STL", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+            model.write_text(valid)
+            result = subprocess.run(cli, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Loaded 1 facets", result.stdout)
+
     def test_truncated_header_fails_but_valid_empty_mesh_loads(self):
         with TemporaryDirectory() as work:
             model = Path(work) / "mesh.stl"

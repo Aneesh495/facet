@@ -14,6 +14,7 @@ def _read_ascii_facets(stream):
     triangles = []
     normal = None
     vertices = []
+    loop_state = None
     solid_open = False
     saw_solid = False
     for line in stream:
@@ -39,14 +40,29 @@ def _read_ascii_facets(stream):
                 raise ValueError("Incomplete ASCII STL facet")
             normal = tuple(map(float, words[2:]))
             vertices = []
+            loop_state = "expected"
+        elif words == [b"outer", b"loop"]:
+            if normal is None or loop_state != "expected":
+                raise ValueError("Unexpected ASCII STL outer loop")
+            loop_state = "open"
         elif words[0] == b"vertex":
+            if loop_state != "open" or len(vertices) == 3 or len(words) != 4:
+                raise ValueError("Invalid ASCII STL vertex")
             vertices.append(tuple(map(float, words[1:])))
-        elif words[0] == b"endfacet":
-            if normal is None or len(normal) != 3 or len(vertices) != 3 or any(len(v) != 3 for v in vertices):
+        elif words == [b"endloop"]:
+            if loop_state != "open" or len(vertices) != 3:
+                raise ValueError("Invalid ASCII STL endloop")
+            loop_state = "closed"
+        elif words == [b"endfacet"]:
+            if (normal is None or len(normal) != 3 or loop_state != "closed"
+                    or len(vertices) != 3):
                 raise ValueError("Invalid ASCII STL facet")
             _require_finite_facet(value for point in (normal, *vertices) for value in point)
             triangles.append((normal, *vertices))
             normal = None
+            loop_state = None
+        else:
+            raise ValueError("Unexpected ASCII STL facet record")
     if not saw_solid or solid_open:
         raise ValueError("Incomplete ASCII STL: missing endsolid")
     return triangles

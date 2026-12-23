@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <inttypes.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -48,18 +49,29 @@ static bool read_face_vertex(const char** cursor, size_t vertices, uint32_t* res
 }
 
 FacetMesh* facet_obj_read(const char* filepath) {
+    if (!filepath) return NULL;
     FILE* f = fopen(filepath, "r");
     if (!f) return NULL;
 
     FacetMesh* m = facet_mesh_create(128, 256);
+    if (!m || !m->vertices || !m->indices) {
+        facet_mesh_free(m);
+        fclose(f);
+        return NULL;
+    }
     char line[256];
 
     while (fgets(line, sizeof(line), f)) {
-        if (line[0] == 'v' && line[1] == ' ') {
+        if (line[0] == 'v' && isspace((unsigned char)line[1])) {
             double x, y, z;
-            if (sscanf(line + 2, "%lf %lf %lf", &x, &y, &z) == 3) {
-                facet_mesh_add_vertex(m, facet_vec3_create(x, y, z));
+            if (sscanf(line + 2, "%lf %lf %lf", &x, &y, &z) != 3 ||
+                !isfinite(x) || !isfinite(y) || !isfinite(z)) {
+                // Skipping a vertex would renumber every subsequent index.
+                facet_mesh_free(m);
+                fclose(f);
+                return NULL;
             }
+            facet_mesh_add_vertex(m, facet_vec3_create(x, y, z));
         } else if (line[0] == 'f' && isspace((unsigned char)line[1])) {
             const char* face = line + 2;
             uint32_t i0, i1, i2;
@@ -71,7 +83,11 @@ FacetMesh* facet_obj_read(const char* filepath) {
         }
     }
 
-    fclose(f);
+    bool read_ok = !ferror(f);
+    if (fclose(f) != 0 || !read_ok) {
+        facet_mesh_free(m);
+        return NULL;
+    }
     facet_mesh_compute_normals(m);
     return m;
 }

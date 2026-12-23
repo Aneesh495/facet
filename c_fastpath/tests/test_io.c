@@ -59,6 +59,27 @@ void run_test_io(void) {
     }
     facet_mesh_free(indexed);
 
+    // A malformed vertex cannot be skipped: subsequent face indices
+    // would refer to different positions. Nonfinite geometry is invalid.
+    const char* invalid_vertices[] = {"v nan 0 0\n", "v 0 inf 0\n",
+                                     "v 0 0 1e999\n", "v malformed\n"};
+    for (size_t j = 0; j < sizeof(invalid_vertices)/sizeof(invalid_vertices[0]); ++j) {
+        FILE* malformed = fopen(tmp_obj, "w");
+        assert(malformed != NULL);
+        assert(fputs(invalid_vertices[j], malformed) != EOF);
+        assert(fputs("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", malformed) != EOF);
+        assert(fclose(malformed) == 0);
+        assert(facet_obj_read(tmp_obj) == NULL);
+    }
+    FILE* tabbed = fopen(tmp_obj, "w");
+    assert(tabbed != NULL);
+    assert(fputs("v\t0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", tabbed) != EOF);
+    assert(fclose(tabbed) == 0);
+    FacetMesh* tabbed_mesh = facet_obj_read(tmp_obj);
+    assert(tabbed_mesh != NULL);
+    assert(tabbed_mesh->vertex_count == 3 && tabbed_mesh->index_count == 3);
+    facet_mesh_free(tabbed_mesh);
+
     facet_mesh_free(cyl);
     facet_mesh_free(read_stl);
     facet_mesh_free(read_obj);

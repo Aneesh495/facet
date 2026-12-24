@@ -5,7 +5,7 @@ Facet is a verified 3D constructive solid geometry and boundary-representation m
 ## Architecture
 
 - Core Layer (Agda): Exact rational arithmetic, 3D vector space operations, orientation determinants, half-edge mesh topology invariants, Euler-Poincare characteristic preservation (V - E + F = 2), and binary space partitioning trees.
-- Fastpath Layer (C11): AABB bounding volume hierarchies, polygon clipping, mesh welding, and binary STL and Wavefront OBJ streaming.
+- Fastpath Layer (C11): AABB bounding volume hierarchies, polygon clipping, mesh welding, and binary STL and triangular Wavefront OBJ streaming. OBJ faces with more than three vertices must be triangulated before import; the reader rejects rather than truncates them.
 - Tools Layer (Python): Interactive 3D ASCII terminal wireframe visualizer, procedural CAD part generator, and regression testing suite.
 
 ## Building and Verification

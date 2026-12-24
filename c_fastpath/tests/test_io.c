@@ -79,6 +79,14 @@ void run_test_io(void) {
     assert(tabbed_mesh != NULL);
     assert(tabbed_mesh->vertex_count == 3 && tabbed_mesh->index_count == 3);
     facet_mesh_free(tabbed_mesh);
+    // A valid first triangle must not silently truncate a polygon. The
+    // triangle-only reader rejects an untriangulated face as a whole.
+    FILE* quad = fopen(tmp_obj, "w");
+    assert(quad != NULL);
+    assert(fputs("v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\n"
+                 "f 1 2 3 4\n", quad) != EOF);
+    assert(fclose(quad) == 0);
+    assert(facet_obj_read(tmp_obj) == NULL);
 
     facet_mesh_free(cyl);
     facet_mesh_free(read_stl);

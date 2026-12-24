@@ -78,6 +78,14 @@ FacetMesh* facet_obj_read(const char* filepath) {
             if (read_face_vertex(&face, m->vertex_count, &i0) &&
                 read_face_vertex(&face, m->vertex_count, &i1) &&
                 read_face_vertex(&face, m->vertex_count, &i2)) {
+                // Only triangular faces are supported. Do not interpret the
+                // first three vertices as an entire polygon or clip a suffix.
+                while (isspace((unsigned char)*face)) ++face;
+                if (*face && *face != '#') {
+                    facet_mesh_free(m);
+                    fclose(f);
+                    return NULL;
+                }
                 facet_mesh_add_triangle(m, i0, i1, i2);
             }
         }

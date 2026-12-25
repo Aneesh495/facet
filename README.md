@@ -33,6 +33,16 @@ The fixture `BoundaryNegative.agda` is deliberately ill-typed and is used
 only as a rejection control. The broader core's full Agda verification is
 a separate gate; the C-only regression workflow does not establish it.
 
+The second formal module checks **oriented edge incidence**, a separate
+property from the chain identity. Each listed edge is checked against the
+entire symbolic boundary: exactly one forward occurrence, exactly one
+reverse occurrence, and no loops. Accepted results carry an inductive
+`PairedIncidence` witness. Rejected results report the offending symbolic
+edge and count. The native fixtures distinguish a closed tetrahedral
+cycle, an open triangle, a repeated orientation and a loop; the negative
+fixture rejects a false closed-edge assertion. This checks only the edge
+condition, not connectedness, vertex links, embedding or geometric validity.
+
 Run the full core check and build suite separately:
 
 ```bash

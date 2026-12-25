@@ -3,6 +3,7 @@ set -eu
 cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 agda --version
 agda --no-libraries --safe -isrc -itests/agda tests/agda/BoundaryProof.agda
+agda --no-libraries --safe -isrc -itests/agda tests/agda/IncidenceProof.agda
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT HUP INT TERM
 if agda --no-libraries --safe -isrc -itests/agda tests/agda/BoundaryNegative.agda >"$scratch/negative.log" 2>&1; then
@@ -13,3 +14,11 @@ cat "$scratch/negative.log"
 grep -F 'BoundaryNegative.agda' "$scratch/negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/negative.log" >/dev/null
 printf '%s\n' 'Abstract chain proof accepted; false open-edge certificate rejected.'
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/IncidenceNegative.agda >"$scratch/incidence-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted the false closed-edge assertion' >&2
+  exit 1
+fi
+cat "$scratch/incidence-negative.log"
+grep -F 'IncidenceNegative.agda' "$scratch/incidence-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/incidence-negative.log" >/dev/null
+printf '%s\n' 'Abstract incidence witnesses accepted; false closed-edge assertion rejected.'

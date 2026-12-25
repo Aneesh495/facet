@@ -13,6 +13,9 @@ void facet_mesh_compute_normals(FacetMesh* mesh);
 void facet_mesh_weld_vertices(FacetMesh* mesh, double tolerance);
 FacetAABB facet_mesh_compute_aabb(const FacetMesh* mesh);
 
+// Area-weighted centroid of triangle surface; no solid-volume or manifold claim.
+bool facet_mesh_surface_centroid(const FacetMesh* mesh, double* area, FacetVec3* centroid);
+
 bool facet_mesh_validate_manifold(const FacetMesh* mesh, int32_t* out_euler_char);
 
 #endif // FACET_MESH_H

@@ -176,3 +176,38 @@ bool facet_mesh_validate_manifold(const FacetMesh* mesh, int32_t* out_euler_char
 
     return (chi == 2);
 }
+
+bool facet_mesh_surface_centroid(const FacetMesh* mesh, double* area, FacetVec3* centroid) {
+    if (!mesh || !area || !centroid || !mesh->indices || !mesh->vertices ||
+        mesh->index_count == 0 || mesh->index_count % 3 != 0) return false;
+    long double total = 0, mx = 0, my = 0, mz = 0;
+    for (size_t i = 0; i < mesh->index_count; i += 3) {
+        uint32_t ia = mesh->indices[i], ib = mesh->indices[i+1], ic = mesh->indices[i+2];
+        if (ia >= mesh->vertex_count || ib >= mesh->vertex_count || ic >= mesh->vertex_count)
+            return false;
+        FacetVec3 a = mesh->vertices[ia], b = mesh->vertices[ib], c = mesh->vertices[ic];
+        if (!isfinite(a.x) || !isfinite(a.y) || !isfinite(a.z) ||
+            !isfinite(b.x) || !isfinite(b.y) || !isfinite(b.z) ||
+            !isfinite(c.x) || !isfinite(c.y) || !isfinite(c.z)) return false;
+        long double ux = (long double)b.x-a.x, uy = (long double)b.y-a.y, uz = (long double)b.z-a.z;
+        long double vx = (long double)c.x-a.x, vy = (long double)c.y-a.y, vz = (long double)c.z-a.z;
+        long double weight = hypotl(hypotl(uy*vz-uz*vy, uz*vx-ux*vz), ux*vy-uy*vx)/2;
+        if (!isfinite(weight)) return false;
+        if (weight == 0) continue;
+        long double next = total + weight;
+        if (!isfinite(next)) return false;
+        long double r = weight/next;
+        long double x = (long double)a.x/3 + (long double)b.x/3 + (long double)c.x/3;
+        long double y = (long double)a.y/3 + (long double)b.y/3 + (long double)c.y/3;
+        long double z = (long double)a.z/3 + (long double)b.z/3 + (long double)c.z/3;
+        mx = (1-r)*mx + r*x; my = (1-r)*my + r*y; mz = (1-r)*mz + r*z;
+        total = next;
+    }
+    double a = (double)total;
+    FacetVec3 p = facet_vec3_create((double)mx, (double)my, (double)mz);
+    if (!(a > 0) || !isfinite(a) || !isfinite(p.x) || !isfinite(p.y) || !isfinite(p.z))
+        return false;
+    *area = a;
+    *centroid = p;
+    return true;
+}

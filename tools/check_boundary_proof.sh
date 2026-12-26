@@ -121,3 +121,13 @@ cat "$scratch/permutation-negative.log"
 grep -F 'FacePermutationNegative.agda' "$scratch/permutation-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/permutation-negative.log" >/dev/null
 printf '%s\n' 'Algebraic representation permutation accepted; false omitted-face count rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/PermutationIncidenceProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/PermutationIncidenceNegative.agda >"$scratch/permutation-incidence-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted a nonexistent symbolic edge occurrence' >&2
+  exit 1
+fi
+cat "$scratch/permutation-incidence-negative.log"
+grep -F 'PermutationIncidenceNegative.agda' "$scratch/permutation-incidence-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/permutation-incidence-negative.log" >/dev/null
+printf '%s\n' 'Original dependent incidence witnesses transported; false occurrence rejected.'

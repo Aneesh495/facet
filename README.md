@@ -154,3 +154,10 @@ proof gives exact directed multiplicity equality for every symbolic pair and
 preserves face counts. This is a theorem about abstract finite lists, not
 face reversal, geometric transformations, embedding, or physical validity.
 The gate rejects an intentionally false equality obtained by omitting a face.
+
+`Facet.Topology.PermutationIncidence` extends this to actual indexed edge
+occurrences and transports a pre-existing paired-incidence witness without
+re-running the checker. Both directed counts are justified by the general
+permutation theorem; the source boundary occurrence is retained as proof
+provenance. Inverse transport is available. The certificate still says
+nothing about an embedding, physical validity or the separate C fastpath.

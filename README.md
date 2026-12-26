@@ -113,3 +113,13 @@ The native fixtures include disjoint and touching symbolic examples, an
 open and duplicate chain, and a deliberately false combined claim. This
 is abstract mathematics, not an embedding, geometry or physical validity
 certificate. No C fastpath is changed.
+
+`Facet.Topology.EdgeClasses` strengthens the symbolic count evidence:
+two normalized edge labels agree exactly when their original endpoints
+are identical or reversed. A native induction proves that summing
+multiplicities across unique covering edge classes preserves every
+original occurrence. For any abstract face list, the sum is three edge
+occurrences per face, including repeated and degenerate faces. This is
+a general partition theorem, not an assertion that each class occurs
+twice. The latter property needs a separate incidence argument; the
+combined certificate above still checks its particular count equality.

@@ -111,3 +111,13 @@ cat "$scratch/paired-euler-negative.log"
 grep -F 'PairedEulerNegative.agda' "$scratch/paired-euler-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/paired-euler-negative.log" >/dev/null
 printf '%s\n' 'Constructive half-face Euler identity accepted; false signed truncation rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/FacePermutationProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/FacePermutationNegative.agda >"$scratch/permutation-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted deletion as a directed count equality' >&2
+  exit 1
+fi
+cat "$scratch/permutation-negative.log"
+grep -F 'FacePermutationNegative.agda' "$scratch/permutation-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/permutation-negative.log" >/dev/null
+printf '%s\n' 'Algebraic representation permutation accepted; false omitted-face count rejected.'

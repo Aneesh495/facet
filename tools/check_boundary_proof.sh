@@ -81,3 +81,13 @@ cat "$scratch/classes-negative.log"
 grep -F 'EdgeClassesNegative.agda' "$scratch/classes-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/classes-negative.log" >/dev/null
 printf '%s\n' 'Exact symbolic edge partition proofs accepted; false endpoint equivalence rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/PairedClassesProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/PairedClassesNegative.agda >"$scratch/paired-classes-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted an unpaired single occurrence' >&2
+  exit 1
+fi
+cat "$scratch/paired-classes-negative.log"
+grep -F 'PairedClassesNegative.agda' "$scratch/paired-classes-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/paired-classes-negative.log" >/dev/null
+printf '%s\n' 'Paired incidence implies exactly two actual class occurrences; false single occurrence rejected.'

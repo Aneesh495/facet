@@ -2,9 +2,9 @@
 
 module CoreProof where
 
-open import Data.Integer using (+_)
-open import Data.Bool using (true; false)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl)
+open import Data.Integer.Base using (+_)
+open import Agda.Builtin.Bool using (true; false)
+open import Agda.Builtin.Equality using (_≡_; refl)
 open import Facet.Core.Exact
 open import Facet.Core.Vec3
 open import Facet.Core.Mat3
@@ -42,3 +42,27 @@ collinearRepeat = refl
 
 independentBasis : isCollinear vecZero vecX vecY ≡ false
 independentBasis = refl
+
+
+-- Structural denominator positivity is proved for every pair, and the
+-- concrete examples exercise equivalent unreduced representations.
+denominatorProofExample : denominatorProduct 2 4 ≡ 14
+denominatorProofExample = refl
+
+halfPlusHalfEquivalent : equivalentRat (ratHalf +ᵣ ratHalf) ratOne ≡ true
+halfPlusHalfEquivalent = refl
+
+unreducedEquivalent : equivalentRat ratHalf (rat (+ 2) 3) ≡ true
+unreducedEquivalent = refl
+
+negativeCrossOrder : compareRat (-ᵣ ratHalf) (-ᵣ ratOne) ≡ ratGreater
+negativeCrossOrder = refl
+
+crossOrderUnequal : compareRat ratHalf (rat (+ 2) 2) ≡ ratLess
+crossOrderUnequal = refl
+
+productQuarter : equivalentRat (ratHalf *ᵣ ratHalf) (rat (+ 1) 3) ≡ true
+productQuarter = refl
+
+zeroRepresentation : equivalentRat (rat (+ 0) 19) ratZero ≡ true
+zeroRepresentation = refl

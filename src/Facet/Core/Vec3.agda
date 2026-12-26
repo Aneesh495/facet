@@ -2,9 +2,7 @@
 
 module Facet.Core.Vec3 where
 
-open import Data.Nat using (ℕ; zero; suc)
-open import Data.Integer using (ℤ; +_)
-open import Data.Bool using (Bool; true; false; _∧_)
+open import Data.Bool.Base using (Bool; true; false; _∧_)
 open import Facet.Core.Exact
 
 record Vec3 : Set where

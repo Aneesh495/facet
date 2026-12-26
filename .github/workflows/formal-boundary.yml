@@ -20,3 +20,14 @@ jobs:
           test "$(agda --version)" = "Agda version 2.6.3"
       - name: Typecheck the actual chain theorem and reject a false certificate
         run: make boundary-proof
+
+      - name: Build twice and replay isolated proof source bundle
+        run: sh tools/check_symbolic_bundle.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: facet-symbolic-proof-source
+          path: |
+            dist/facet-symbolic-proofs.tar.gz
+            dist/SYMBOLIC-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

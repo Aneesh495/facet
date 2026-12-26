@@ -168,3 +168,12 @@ equal cardinalities from unique-list membership in both directions, then
 proves equality of all three symbolic counts and signed Euler values even
 on rejected, repeated, or degenerate chains. The proof never infers
 incidence from arithmetic and does not assert geometric validity.
+
+### Isolated reproducible symbolic proof bundle
+
+Run `sh tools/check_symbolic_bundle.sh` with the pinned compiler. The script
+builds two byte-identical proof-only source archives, verifies their manifest,
+and reruns the native positive and negative proof gate in a relocated
+temporary checkout. The result excludes the geometry and C fastpath and is
+not a claim of complete engine verification. The boundary workflow uploads
+the verified source preview and its archive checksum.

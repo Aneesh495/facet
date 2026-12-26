@@ -101,3 +101,13 @@ cat "$scratch/cardinality-negative.log"
 grep -F 'IncidenceCardinalityNegative.agda' "$scratch/cardinality-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/cardinality-negative.log" >/dev/null
 printf '%s\n' 'Paired incidence proves 3F = 2E and even F; false arithmetic converse rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/PairedEulerProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/PairedEulerNegative.agda >"$scratch/paired-euler-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted a false signed truncation' >&2
+  exit 1
+fi
+cat "$scratch/paired-euler-negative.log"
+grep -F 'PairedEulerNegative.agda' "$scratch/paired-euler-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/paired-euler-negative.log" >/dev/null
+printf '%s\n' 'Constructive half-face Euler identity accepted; false signed truncation rejected.'

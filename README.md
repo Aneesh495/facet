@@ -90,3 +90,7 @@ universal link claim.
 ### Abstract symbolic connectivity
 
 `Facet.Topology.Connectedness` independently checks graph connectivity on the exact symbolic face-derived labels. Each reached label has an Agda path witness made of actual edge occurrences, traversable in either direction. A synchronous finite path-table exploration uses the number of distinct labels as its default fuel. Unknown labels are reported as unreached with the fuel used, not a proof of disconnection. The certificate covers every raw label (deduplication is proved sound and complete for membership). Local link validity and connectivity are separate: the disjoint and touching examples exercise opposite outcomes. This is finite graph mathematics, not a claim about embedded geometry or the C implementation.
+
+### Certified separation versus bounded unknown
+
+`Facet.Topology.Cut` checks a distinct cut certificate on the original symbolic chain: the root and target are actual input labels, their side values differ, and every original edge occurrence has endpoints on the same side. Induction over the existing indexed path constructors proves that any reachable label remains on the root side, in both traversal directions. A bounded search yields connected, certified separated, or undetermined; failure to reach a label alone is never accepted as a cut. This is abstract finite graph mathematics, not a completeness claim for the bounded search or a geometric/physical validity claim.

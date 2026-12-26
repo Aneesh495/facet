@@ -91,3 +91,13 @@ cat "$scratch/paired-classes-negative.log"
 grep -F 'PairedClassesNegative.agda' "$scratch/paired-classes-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/paired-classes-negative.log" >/dev/null
 printf '%s\n' 'Paired incidence implies exactly two actual class occurrences; false single occurrence rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/IncidenceCardinalityProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/IncidenceCardinalityNegative.agda >"$scratch/cardinality-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted the false arithmetic converse' >&2
+  exit 1
+fi
+cat "$scratch/cardinality-negative.log"
+grep -F 'IncidenceCardinalityNegative.agda' "$scratch/cardinality-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/cardinality-negative.log" >/dev/null
+printf '%s\n' 'Paired incidence proves 3F = 2E and even F; false arithmetic converse rejected.'

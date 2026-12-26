@@ -107,7 +107,7 @@ repeated or otherwise rejected face lists; they are not validity claims.
 The combined certificate carries paired edge incidence, universal local
 links, actual connectedness, and the checked equality `3F = 2E` for the
 computed counts. The arithmetic equality is checked on the particular
-input, not asserted as a general theorem about incidence. Rejected local
+input; the separate general incidence theorem below is now proved. Rejected local
 conditions, certified separation, and bounded unknown remain distinct.
 The native fixtures include disjoint and touching symbolic examples, an
 open and duplicate chain, and a deliberately false combined claim. This
@@ -120,6 +120,17 @@ are identical or reversed. A native induction proves that summing
 multiplicities across unique covering edge classes preserves every
 original occurrence. For any abstract face list, the sum is three edge
 occurrences per face, including repeated and degenerate faces. This is
-a general partition theorem, not an assertion that each class occurs
-twice. The latter property needs a separate incidence argument; the
-combined certificate above still checks its particular count equality.
+a general partition theorem independent of edge incidence.
+`Facet.Topology.PairedClasses` then proves the directed-to-unordered
+multiplicity identity for distinct symbolic endpoints and derives exactly
+two occurrences for every actual class from the dependent paired
+incidence witness.
+
+`Facet.Topology.IncidenceCardinality` combines these two general theorems:
+for every finite symbolic chain with its actual paired-incidence witness,
+`3F = 2E` follows without a checked arithmetic premise, and the number
+of faces has an indexed even-count witness. The combined checker's API
+is unchanged. Two equally oriented copies of one face satisfy the count
+ratio but fail the incidence condition; the compiler rejects the false
+converse. These are abstract combinatorial theorems only, not global
+validity, geometry, or physical claims.

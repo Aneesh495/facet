@@ -61,3 +61,13 @@ cat "$scratch/cut-negative.log"
 grep -F 'CutNegative.agda' "$scratch/cut-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/cut-negative.log" >/dev/null
 printf '%s\n' 'Symbolic cut witnesses accepted; false separation rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/ChainSummaryProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/ChainSummaryNegative.agda >"$scratch/summary-negative.log" 2>&1; then
+  printf '%s\\n' 'ERROR: Agda accepted false combined chain assertion' >&2
+  exit 1
+fi
+cat "$scratch/summary-negative.log"
+grep -F 'ChainSummaryNegative.agda' "$scratch/summary-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/summary-negative.log" >/dev/null
+printf '%s\\n' 'Symbolic chain counts and combined certificates accepted; false combined assertion rejected.'

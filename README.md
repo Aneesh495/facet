@@ -94,3 +94,22 @@ universal link claim.
 ### Certified separation versus bounded unknown
 
 `Facet.Topology.Cut` checks a distinct cut certificate on the original symbolic chain: the root and target are actual input labels, their side values differ, and every original edge occurrence has endpoints on the same side. Induction over the existing indexed path constructors proves that any reachable label remains on the root side, in both traversal directions. A bounded search yields connected, certified separated, or undetermined; failure to reach a label alone is never accepted as a cut. This is abstract finite graph mathematics, not a completeness claim for the bounded search or a geometric/physical validity claim.
+
+### Exact symbolic chain summary
+
+`Facet.Topology.ChainSummary` counts the full symbolic face list, deduplicated
+raw vertex labels, and normalized unordered edge occurrences. Agda proves
+orientation-independent normalization and unique, sound and complete
+membership of the deduplicated edge list. Euler arithmetic is signed:
+`V + F - E` never truncates negative values. Counts are available even for
+repeated or otherwise rejected face lists; they are not validity claims.
+
+The combined certificate carries paired edge incidence, universal local
+links, actual connectedness, and the checked equality `3F = 2E` for the
+computed counts. The arithmetic equality is checked on the particular
+input, not asserted as a general theorem about incidence. Rejected local
+conditions, certified separation, and bounded unknown remain distinct.
+The native fixtures include disjoint and touching symbolic examples, an
+open and duplicate chain, and a deliberately false combined claim. This
+is abstract mathematics, not an embedding, geometry or physical validity
+certificate. No C fastpath is changed.

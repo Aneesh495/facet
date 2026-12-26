@@ -22,3 +22,12 @@ cat "$scratch/incidence-negative.log"
 grep -F 'IncidenceNegative.agda' "$scratch/incidence-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/incidence-negative.log" >/dev/null
 printf '%s\n' 'Abstract incidence witnesses accepted; false closed-edge assertion rejected.'
+agda --no-libraries --safe -isrc -itests/agda tests/agda/VertexLinkProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/VertexLinkNegative.agda >"$scratch/link-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted the false disconnected-link assertion' >&2
+  exit 1
+fi
+cat "$scratch/link-negative.log"
+grep -F 'VertexLinkNegative.agda' "$scratch/link-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/link-negative.log" >/dev/null
+printf '%s\n' 'Symbolic vertex-link witnesses accepted; false disconnected-link assertion rejected.'

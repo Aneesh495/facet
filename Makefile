@@ -1,10 +1,13 @@
-.PHONY: all boundary-proof agda-check c-build test benchmark clean help demo info
+.PHONY: all core-proof boundary-proof agda-check c-build test benchmark clean help demo info
 
 CC ?= cc
 CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic -O3 -I c_fastpath/include
 LDFLAGS = -lm
 
-all: boundary-proof agda-check c-build test
+all: boundary-proof core-proof agda-check c-build test
+
+core-proof:
+	sh tools/check_core_proof.sh
 
 boundary-proof:
 	sh tools/check_boundary_proof.sh
@@ -45,6 +48,7 @@ clean:
 help:
 	@echo "Facet Build System Targets:"
 	@echo "  make all         Verify Agda, compile C fastpath, run tests"
+	@echo "  make core-proof      Check exact rational and orientation witnesses"
 	@echo "  make boundary-proof  Check the isolated abstract chain theorem and negative control"
 	@echo "  make agda-check  Verify Agda dependent-type proofs"
 	@echo "  make c-build     Compile optimized C11 engine"

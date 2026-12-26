@@ -1,0 +1,26 @@
+name: Formal exact arithmetic
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  exact-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install pinned Agda and standard library
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y agda-bin=2.6.3-1build1 agda-stdlib=1.7.3-1
+          test "$(agda --version)" = "Agda version 2.6.3"
+      - name: Copy pinned standard library to writable runner storage
+        run: cp -R /usr/share/agda-stdlib "$RUNNER_TEMP/agda-stdlib"
+      - name: Check exact math and reject false orientation
+        env:
+          AGDA_STDLIB: ${{ runner.temp }}/agda-stdlib
+        run: make core-proof

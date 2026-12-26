@@ -2,11 +2,14 @@
 
 module Facet.Core.Exact where
 
-open import Data.Nat using (ℕ; zero; suc; _+_; _*_)
-open import Data.Integer using (ℤ; +_; -[1+_]; _+_; _*_) renaming (-_ to -ℤ_)
-open import Data.Bool using (Bool; true; false; if_then_else_)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl)
+open import Data.Nat.Base using (ℕ; zero; suc)
+import Data.Nat.Base as Nat
+open import Data.Integer.Base using (ℤ; +_; -[1+_]) renaming (-_ to -ℤ_)
+import Data.Integer.Base as Int
+open import Agda.Builtin.Bool using (Bool; true; false)
+open import Agda.Builtin.Equality using (_≡_; refl)
 
+-- den stores the predecessor of the positive denominator.
 record Rat : Set where
   constructor _/_
   field
@@ -28,6 +31,15 @@ ratTwo = (+ 2) / 0
 ratHalf : Rat
 ratHalf = (+ 1) / 1
 
+-- The product denominator is positive by construction, not a checked
+-- partial operation with an impossible zero-denominator fallback.
+denominatorProduct : ℕ → ℕ → ℕ
+denominatorProduct a b = Nat._+_ b (Nat._*_ a (suc b))
+
+denominatorProductCorrect : (a b : ℕ) →
+  suc (denominatorProduct a b) ≡ Nat._*_ (suc a) (suc b)
+denominatorProductCorrect a b = refl
+
 infix 8 -ᵣ_
 -ᵣ_ : Rat → Rat
 -ᵣ (n / d) = (-ℤ n) / d
@@ -37,61 +49,45 @@ infixl 7 _*ᵣ_
 
 _+ᵣ_ : Rat → Rat → Rat
 (n₁ / d₁) +ᵣ (n₂ / d₂) =
-  let d1-val = suc d₁
-      d2-val = suc d₂
-      num-res = (n₁ Data.Integer.* (+ d2-val)) Data.Integer.+ (n₂ Data.Integer.* (+ d1-val))
-      den-val = (d1-val Data.Nat.* d2-val)
-  in case den-val of λ
-    { zero → (+ 0) / 0
-    ; (suc k) → num-res / k
-    }
-  where
-    case_of_ : ∀ {a b} {A : Set a} {B : Set b} → A → (A → B) → B
-    case x of f = f x
+  (Int._+_ (Int._*_ n₁ (+ (suc d₂))) (Int._*_ n₂ (+ (suc d₁)))) / denominatorProduct d₁ d₂
 
 _-ᵣ_ : Rat → Rat → Rat
 r₁ -ᵣ r₂ = r₁ +ᵣ (-ᵣ r₂)
 
 _*ᵣ_ : Rat → Rat → Rat
 (n₁ / d₁) *ᵣ (n₂ / d₂) =
-  let d1-val = suc d₁
-      d2-val = suc d₂
-      num-res = n₁ Data.Integer.* n₂
-      den-val = d1-val Data.Nat.* d2-val
-  in case den-val of λ
-    { zero → (+ 0) / 0
-    ; (suc k) → num-res / k
-    }
-  where
-    case_of_ : ∀ {a b} {A : Set a} {B : Set b} → A → (A → B) → B
-    case x of f = f x
+  (Int._*_ n₁ n₂) / denominatorProduct d₁ d₂
 
 isPositive : Rat → Bool
-isPositive (n / d) = case n of λ
-  { (+ suc _) → true
-  ; _ → false
-  }
-  where
-    case_of_ : ∀ {a b} {A : Set a} {B : Set b} → A → (A → B) → B
-    case x of f = f x
+isPositive ((+ (suc n)) / d) = true
+isPositive _ = false
 
 isZero : Rat → Bool
-isZero (n / d) = case n of λ
-  { (+ 0) → true
-  ; _ → false
-  }
-  where
-    case_of_ : ∀ {a b} {A : Set a} {B : Set b} → A → (A → B) → B
-    case x of f = f x
+isZero ((+ zero) / d) = true
+isZero _ = false
 
 isNegative : Rat → Bool
-isNegative (n / d) = case n of λ
-  { -[1+ _ ] → true
-  ; _ → false
-  }
-  where
-    case_of_ : ∀ {a b} {A : Set a} {B : Set b} → A → (A → B) → B
-    case x of f = f x
+isNegative (-[1+ n ] / d) = true
+isNegative _ = false
+
+-- Equality of rational values is not structural equality of potentially
+-- unreduced numerator/denominator pairs. Compare signed cross-products.
+data RatOrder : Set where
+  ratLess ratEqual ratGreater : RatOrder
+
+orderBySign : ℤ → RatOrder
+orderBySign (+ zero) = ratEqual
+orderBySign (+ (suc n)) = ratGreater
+orderBySign -[1+ n ] = ratLess
+
+compareRat : Rat → Rat → RatOrder
+compareRat (n₁ / d₁) (n₂ / d₂) =
+  orderBySign (Int._+_ (Int._*_ n₁ (+ (suc d₂))) (-ℤ (Int._*_ n₂ (+ (suc d₁)))))
+
+equivalentRat : Rat → Rat → Bool
+equivalentRat a b with compareRat a b
+... | ratEqual = true
+... | _ = false
 
 det2x2 : Rat → Rat → Rat → Rat → Rat
 det2x2 a b c d = (a *ᵣ d) -ᵣ (b *ᵣ c)

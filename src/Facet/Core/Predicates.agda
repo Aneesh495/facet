@@ -2,7 +2,7 @@
 
 module Facet.Core.Predicates where
 
-open import Data.Bool using (Bool; true; false)
+open import Agda.Builtin.Bool using (Bool; true; false)
 open import Facet.Core.Exact
 open import Facet.Core.Vec3
 open import Facet.Core.Mat3
@@ -20,15 +20,7 @@ orient3dExact a b c d =
   in ab ∙ (ac × ad)
 
 classifyOrient3d : Vec3 → Vec3 → Vec3 → Vec3 → Orientation
-classifyOrient3d a b c d =
-  let det = orient3dExact a b c d
-  in case isZero det of λ
-    { true  → OrientCoplanar
-    ; false → case isPositive det of λ
-      { true  → OrientPositive
-      ; false → OrientNegative
-      }
-    }
-  where
-    case_of_ : ∀ {a b} {A : Set a} {B : Set b} → A → (A → B) → B
-    case x of f = f x
+classifyOrient3d a b c d with compareRat (orient3dExact a b c d) ratZero
+... | ratEqual = OrientCoplanar
+... | ratGreater = OrientPositive
+... | ratLess = OrientNegative

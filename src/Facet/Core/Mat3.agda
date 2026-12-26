@@ -2,7 +2,6 @@
 
 module Facet.Core.Mat3 where
 
-open import Data.Bool using (Bool)
 open import Facet.Core.Exact
 open import Facet.Core.Vec3
 

@@ -145,3 +145,12 @@ consumers, empty and paired symbolic chains, disjoint and touching
 examples, and rejects a deliberately truncated negative count.
 The theorem does not assert global validity, connectivity, embedding,
 or any physical property.
+
+### Symbolic representation permutations
+
+`Facet.Topology.FacePermutation` models reordering by adjacent swaps and
+composition while retaining repeated oriented face occurrences. The native
+proof gives exact directed multiplicity equality for every symbolic pair and
+preserves face counts. This is a theorem about abstract finite lists, not
+face reversal, geometric transformations, embedding, or physical validity.
+The gate rejects an intentionally false equality obtained by omitting a face.

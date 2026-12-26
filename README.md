@@ -86,3 +86,7 @@ both pass this local condition; the certificate does not establish connectedness
 or any geometric or physical property. The existing safe compiler gate checks
 the general proofs and concrete examples, and rejects a deliberately false
 universal link claim.
+
+### Abstract symbolic connectivity
+
+`Facet.Topology.Connectedness` independently checks graph connectivity on the exact symbolic face-derived labels. Each reached label has an Agda path witness made of actual edge occurrences, traversable in either direction. A synchronous finite path-table exploration uses the number of distinct labels as its default fuel. Unknown labels are reported as unreached with the fuel used, not a proof of disconnection. The certificate covers every raw label (deduplication is proved sound and complete for membership). Local link validity and connectivity are separate: the disjoint and touching examples exercise opposite outcomes. This is finite graph mathematics, not a claim about embedded geometry or the C implementation.

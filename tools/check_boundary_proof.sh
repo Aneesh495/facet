@@ -41,3 +41,13 @@ cat "$scratch/global-negative.log"
 grep -F 'GlobalLinksNegative.agda' "$scratch/global-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/global-negative.log" >/dev/null
 printf '%s\n' 'All-vertex symbolic certificates accepted; false universal assertion rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/ConnectednessProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/ConnectednessNegative.agda >"$scratch/connected-negative.log" 2>&1; then
+  printf '%s\\n' 'ERROR: Agda accepted the false connectedness assertion' >&2
+  exit 1
+fi
+cat "$scratch/connected-negative.log"
+grep -F 'ConnectednessNegative.agda' "$scratch/connected-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/connected-negative.log" >/dev/null
+printf '%s\\n' 'Symbolic connectivity witnesses accepted; false connectedness rejected.'

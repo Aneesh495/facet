@@ -5,6 +5,7 @@ module PermutationCountsProof where
 open import Agda.Builtin.List using (List; []; _∷_)
 open import Agda.Builtin.Equality using (_≡_; refl)
 open import Facet.Topology.Boundary
+open import Facet.Topology.GlobalLinks using (actualVertices)
 open import Facet.Topology.ChainSummary
 open import Facet.Topology.FacePermutation
 open import Facet.Topology.PermutationCounts

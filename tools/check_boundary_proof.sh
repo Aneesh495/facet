@@ -131,3 +131,13 @@ cat "$scratch/permutation-incidence-negative.log"
 grep -F 'PermutationIncidenceNegative.agda' "$scratch/permutation-incidence-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/permutation-incidence-negative.log" >/dev/null
 printf '%s\n' 'Original dependent incidence witnesses transported; false occurrence rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/PermutationCountsProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/PermutationCountsNegative.agda >"$scratch/permutation-counts-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted the false removed-class count' >&2
+  exit 1
+fi
+cat "$scratch/permutation-counts-negative.log"
+grep -F 'PermutationCountsNegative.agda' "$scratch/permutation-counts-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/permutation-counts-negative.log" >/dev/null
+printf '%s\n' 'Actual symbolic vertex, edge, face counts and signed Euler invariant; false omitted class count rejected.'

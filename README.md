@@ -43,6 +43,17 @@ cycle, an open triangle, a repeated orientation and a loop; the negative
 fixture rejects a false closed-edge assertion. This checks only the edge
 condition, not connectedness, vertex links, embedding or geometric validity.
 
+The third isolated formal module checks a **local symbolic vertex link**.
+It rejects degenerate and duplicate unordered faces, derives the directed
+opposite-edge list from the input, checks unit incoming and outgoing
+degrees, and carries a dependent removal witness for each step of a closed
+walk. The walk must consume the entire link without returning early to
+its start. Two tetrahedral abstract complexes sharing only a vertex
+satisfy edge pairing but fail this local link test; disjoint components
+can each have valid local links. This is a finite combinatorial certificate
+only, not a global connectivity, geometric, embedding, or physical
+validity theorem. No C fastpath or output-generation behavior is changed.
+
 Run the full core check and build suite separately:
 
 ```bash

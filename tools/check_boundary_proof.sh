@@ -51,3 +51,13 @@ cat "$scratch/connected-negative.log"
 grep -F 'ConnectednessNegative.agda' "$scratch/connected-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/connected-negative.log" >/dev/null
 printf '%s\\n' 'Symbolic connectivity witnesses accepted; false connectedness rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/CutProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/CutNegative.agda >"$scratch/cut-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted a false separation assertion' >&2
+  exit 1
+fi
+cat "$scratch/cut-negative.log"
+grep -F 'CutNegative.agda' "$scratch/cut-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/cut-negative.log" >/dev/null
+printf '%s\n' 'Symbolic cut witnesses accepted; false separation rejected.'

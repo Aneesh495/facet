@@ -161,3 +161,10 @@ re-running the checker. Both directed counts are justified by the general
 permutation theorem; the source boundary occurrence is retained as proof
 provenance. Inverse transport is available. The certificate still says
 nothing about an embedding, physical validity or the separate C fastpath.
+
+`Facet.Topology.PermutationCounts` shows that every actual canonical
+edge class and actual vertex label survives a face reordering. It derives
+equal cardinalities from unique-list membership in both directions, then
+proves equality of all three symbolic counts and signed Euler values even
+on rejected, repeated, or degenerate chains. The proof never infers
+incidence from arithmetic and does not assert geometric validity.

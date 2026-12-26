@@ -71,3 +71,18 @@ Run benchmarks and cross-language equivalence checks:
 ```bash
 make benchmark
 ```
+
+
+### Universal symbolic link certificate
+
+`Facet.Topology.GlobalLinks` derives the vertex list from every symbolic face,
+proves that deduplication preserves membership and yields unique labels,
+and checks each link against the very same face list. Its dependent certificate
+cannot be obtained by passing an arbitrary chosen subset to the checker.
+The general `pickLength` and `walkLength` theorems establish exact occurrence
+consumption. Empty input, malformed or duplicate faces, and the first failed
+symbolic link have distinct diagnostics. Two disjoint abstract components can
+both pass this local condition; the certificate does not establish connectedness
+or any geometric or physical property. The existing safe compiler gate checks
+the general proofs and concrete examples, and rejects a deliberately false
+universal link claim.

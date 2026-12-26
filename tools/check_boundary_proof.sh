@@ -31,3 +31,13 @@ cat "$scratch/link-negative.log"
 grep -F 'VertexLinkNegative.agda' "$scratch/link-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/link-negative.log" >/dev/null
 printf '%s\n' 'Symbolic vertex-link witnesses accepted; false disconnected-link assertion rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/GlobalLinksProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/GlobalLinksNegative.agda >"$scratch/global-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted the false universal link certificate' >&2
+  exit 1
+fi
+cat "$scratch/global-negative.log"
+grep -F 'GlobalLinksNegative.agda' "$scratch/global-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/global-negative.log" >/dev/null
+printf '%s\n' 'All-vertex symbolic certificates accepted; false universal assertion rejected.'

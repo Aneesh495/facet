@@ -18,5 +18,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y agda-bin=2.6.3-1build1 agda-stdlib=1.7.3-1
           test "$(agda --version)" = "Agda version 2.6.3"
+      - name: Copy pinned standard library to writable runner storage
+        run: cp -R /usr/share/agda-stdlib "$RUNNER_TEMP/agda-stdlib"
       - name: Check exact math and reject false orientation
+        env:
+          AGDA_STDLIB: ${{ runner.temp }}/agda-stdlib
         run: make core-proof

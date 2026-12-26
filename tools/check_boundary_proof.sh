@@ -71,3 +71,13 @@ cat "$scratch/summary-negative.log"
 grep -F 'ChainSummaryNegative.agda' "$scratch/summary-negative.log" >/dev/null
 grep -E '!=|not equal' "$scratch/summary-negative.log" >/dev/null
 printf '%s\\n' 'Symbolic chain counts and combined certificates accepted; false combined assertion rejected.'
+
+agda --no-libraries --safe -isrc -itests/agda tests/agda/EdgeClassesProof.agda
+if agda --no-libraries --safe -isrc -itests/agda tests/agda/EdgeClassesNegative.agda >"$scratch/classes-negative.log" 2>&1; then
+  printf '%s\n' 'ERROR: Agda accepted unequal unordered endpoints' >&2
+  exit 1
+fi
+cat "$scratch/classes-negative.log"
+grep -F 'EdgeClassesNegative.agda' "$scratch/classes-negative.log" >/dev/null
+grep -E '!=|not equal' "$scratch/classes-negative.log" >/dev/null
+printf '%s\n' 'Exact symbolic edge partition proofs accepted; false endpoint equivalence rejected.'

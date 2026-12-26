@@ -134,3 +134,14 @@ is unchanged. Two equally oriented copies of one face satisfy the count
 ratio but fail the incidence condition; the compiler rejects the false
 converse. These are abstract combinatorial theorems only, not global
 validity, geometry, or physical claims.
+
+
+`Facet.Topology.PairedEuler` derives a constructive exact half of the
+face count from the even-count witness. Injectivity of doubling gives
+`F = 2H` and `E = 3H` for that half `H`. Common-summand cancellation
+in the signed count type proves the actual Euler arithmetic equals
+`V - H`, preserving negative values. The safe compiler checks general
+consumers, empty and paired symbolic chains, disjoint and touching
+examples, and rejects a deliberately truncated negative count.
+The theorem does not assert global validity, connectivity, embedding,
+or any physical property.

@@ -53,5 +53,18 @@ void run_test_math(void) {
     FacetVec3 unchanged = facet_vec3_normalize(small);
     assert(unchanged.x == small.x && unchanged.y == 0 && unchanged.z == 0);
 
+    // Exact 3-4-5 directions throughout the exponent range, independent
+    // of the implementation's norm formula.
+    for (int exponent = -300; exponent <= 300; exponent += 25) {
+        double scale = pow(10.0, exponent);
+        FacetVec3 sample = facet_vec3_create(-3.0 * scale, 0, 4.0 * scale);
+        assert(fabs(facet_vec3_norm(sample) / (5.0 * scale) - 1.0) < 1e-13);
+        FacetVec3 direction = facet_vec3_normalize(sample);
+        if (5.0 * scale > 1e-12) {
+            assert(fabs(direction.x + 0.6) < 1e-13 && fabs(direction.z - 0.8) < 1e-13);
+        } else {
+            assert(direction.x == sample.x && direction.z == sample.z);
+        }
+    }
     printf("  -> Vector and Determinant Tests PASSED\n");
 }

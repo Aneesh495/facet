@@ -1,0 +1,81 @@
+name: Facet symbolic proof Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  proof-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y agda-bin=2.6.3-1build1
+          test "$(agda --version)" = "Agda version 2.6.3"
+      - name: Verify actual relocated proof-only archive then publish its source evidence
+        run: |
+          sh tools/check_symbolic_bundle.sh
+          python3 pages-proof/build.py
+      - name: Browser acceptance
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8094 --bind 127.0.0.1 --directory build-demo &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8094/ -o /dev/null && break; sleep 1; done
+          node pages-proof/check.mjs http://127.0.0.1:8094/ build-demo
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build-demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-proof-atlas
+          path: |
+            build-demo/proofs.json
+            build-demo/facet-symbolic-proofs.tar.gz
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: proof-browser
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy compiler-verified evidence
+        id: deployment
+        uses: actions/deploy-pages@v4
+  production-browser:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: exact-proof-atlas
+          path: build-demo
+      - name: Verify public exact proof source and archive
+        run: |
+          for i in {1..30}; do curl -fsS https://aneesh495.github.io/facet/proofs.json -o /tmp/live-facet.json && cmp -s build-demo/proofs.json /tmp/live-facet.json && break; sleep 5; done
+          cmp build-demo/proofs.json /tmp/live-facet.json
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node pages-proof/check.mjs https://aneesh495.github.io/facet/ build-demo

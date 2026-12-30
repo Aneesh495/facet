@@ -43,13 +43,22 @@ double facet_vec3_norm_sq(FacetVec3 v) {
 }
 
 double facet_vec3_norm(FacetVec3 v) {
-    return sqrt(facet_vec3_norm_sq(v));
+    // hypot scales internally instead of squaring finite large/tiny values.
+    return hypot(hypot(v.x, v.y), v.z);
 }
 
 FacetVec3 facet_vec3_normalize(FacetVec3 v) {
-    double n = facet_vec3_norm(v);
-    if (n > 1e-12) {
-        return facet_vec3_scale(v, 1.0 / n);
+    if (!isfinite(v.x) || !isfinite(v.y) || !isfinite(v.z)) return v;
+    double scale = fmax(fabs(v.x), fmax(fabs(v.y), fabs(v.z)));
+    if (scale == 0.0) return v;
+
+    // Work with a unit-scale vector even when the actual length is not
+    // representable. Compare against the existing near-zero convention
+    // without forming scale * n, which could overflow.
+    FacetVec3 scaled = {v.x / scale, v.y / scale, v.z / scale};
+    double n = sqrt(facet_vec3_norm_sq(scaled));
+    if (scale > 1e-12 / n) {
+        return facet_vec3_scale(scaled, 1.0 / n);
     }
     return v;
 }
